@@ -1,0 +1,283 @@
+{
+  "requisitos": {
+    "Numéricas originales presentes": {
+      "versión 1": 11,
+      "versión 2": 11
+    },
+    "Numéricas originales que varían en la muestra": {
+      "versión 1": 9,
+      "versión 2": 9
+    },
+    "Categóricas originales que varían (incluye identificadores)": {
+      "versión 1": 3,
+      "versión 2": 3
+    },
+    "Categóricas originales descriptivas (no identificadores)": {
+      "versión 1": 1,
+      "versión 2": 1
+    },
+    "Numéricas generadas adicionales": {
+      "versión 1": 0,
+      "versión 2": 9
+    },
+    "Categóricas generadas descriptivas": {
+      "versión 1": 0,
+      "versión 2": 8
+    }
+  },
+  "distribucion_categoricas": {
+    "franja_horaria": {
+      "madrugada": 0.25,
+      "mañana": 0.25,
+      "tarde": 0.25,
+      "noche": 0.25
+    },
+    "tipo_dia": {
+      "laborable": 0.713,
+      "fin de semana": 0.287
+    },
+    "estacion": {
+      "primavera": 0.251,
+      "verano": 0.251,
+      "invierno": 0.249,
+      "otoño": 0.249
+    },
+    "tamano_edificio": {
+      "pequeño": 0.4,
+      "grande": 0.4,
+      "mediano": 0.2
+    },
+    "confort_prev": {
+      "templado": 0.499,
+      "frío": 0.32,
+      "cálido": 0.181
+    },
+    "cielo_prev": {
+      "despejado": 0.396,
+      "sin dato": 0.325,
+      "parcial": 0.14,
+      "cubierto": 0.139
+    },
+    "lluvia_prev_cat": {
+      "sin lluvia": 0.731,
+      "sin dato": 0.232,
+      "traza o lluvia": 0.037
+    },
+    "viento_prev_cat": {
+      "oeste": 0.301,
+      "sur": 0.233,
+      "norte": 0.184,
+      "este": 0.13,
+      "calma": 0.121,
+      "sin dato": 0.032
+    }
+  },
+  "validacion": [
+    {
+      "conjunto": "v1 (referencia)",
+      "variables": 25,
+      "MAE validación": 5.619,
+      "desv.": 0.2336,
+      "edificios donde gana a persistencia": 2
+    },
+    {
+      "conjunto": "v1 + numéricas nuevas",
+      "variables": 32,
+      "MAE validación": 5.6158,
+      "desv.": 0.2365,
+      "edificios donde gana a persistencia": 2
+    },
+    {
+      "conjunto": "v1 + categóricas nuevas",
+      "variables": 43,
+      "MAE validación": 5.6037,
+      "desv.": 0.2307,
+      "edificios donde gana a persistencia": 2
+    },
+    {
+      "conjunto": "v1 + numéricas + categóricas",
+      "variables": 50,
+      "MAE validación": 5.5928,
+      "desv.": 0.2264,
+      "edificios donde gana a persistencia": 2
+    },
+    {
+      "conjunto": "v1 + interacciones por edificio",
+      "variables": 53,
+      "MAE validación": 4.8092,
+      "desv.": 0.1604,
+      "edificios donde gana a persistencia": 5
+    },
+    {
+      "conjunto": "todo",
+      "variables": 78,
+      "MAE validación": 4.7753,
+      "desv.": 0.1472,
+      "edificios donde gana a persistencia": 5
+    }
+  ],
+  "conjunto_elegido": "todo",
+  "n_variables": 78,
+  "prueba": {
+    "Persistencia": {
+      "MAE": 5.741547676187201,
+      "MSE": 103.22413253404423,
+      "RMSE": 10.15992778193055,
+      "R2": 0.9647967229327042
+    },
+    "Versión 1": {
+      "MAE": 5.363773239513485,
+      "MSE": 66.8050808532145,
+      "RMSE": 8.173437517545143,
+      "R2": 0.97721697714434
+    },
+    "Versión 2": {
+      "MAE": 4.752081744822727,
+      "MSE": 49.993930200667066,
+      "RMSE": 7.070638599212031,
+      "R2": 0.9829502061840366
+    }
+  },
+  "por_edificio": [
+    {
+      "building_id": 321,
+      "persistencia": 3.1847,
+      "v1": 3.6971,
+      "v2": 2.9675
+    },
+    {
+      "building_id": 618,
+      "persistencia": 6.6761,
+      "v1": 5.7582,
+      "v2": 5.7354
+    },
+    {
+      "building_id": 746,
+      "persistencia": 2.2404,
+      "v1": 2.9937,
+      "v2": 2.2359
+    },
+    {
+      "building_id": 1048,
+      "persistencia": 10.6195,
+      "v1": 7.369,
+      "v2": 6.5548
+    },
+    {
+      "building_id": 1316,
+      "persistencia": 5.9102,
+      "v1": 6.9959,
+      "v2": 6.2545
+    }
+  ],
+  "intervalos": {
+    "v1 − v2": [
+      0.6116914946907591,
+      0.478526708719214,
+      0.7349091534380824
+    ],
+    "persistencia − v2": [
+      0.9894659313644758,
+      0.628257742746221,
+      1.3339495299414033
+    ],
+    "persistencia − v2 (321)": [
+      0.21711222125621266,
+      0.11578083506636805,
+      0.3121827022834785
+    ],
+    "persistencia − v2 (618)": [
+      0.9407587441284258,
+      0.4305152376114614,
+      1.4650507428035522
+    ],
+    "persistencia − v2 (746)": [
+      0.004555296733278674,
+      -0.12757471754480068,
+      0.1308371341635073
+    ],
+    "persistencia − v2 (1048)": [
+      4.064676373300968,
+      2.907970057857259,
+      5.236654458962439
+    ],
+    "persistencia − v2 (1316)": [
+      -0.344326443276565,
+      -0.6885663592660451,
+      -0.022732056944196322
+    ]
+  },
+  "kmeans_siluetas": {
+    "v1: carga + cambio": {
+      "silueta K=2": 0.5427,
+      "silueta K=3": 0.4215,
+      "silueta K=4": 0.3725
+    },
+    "+ variabilidad 24 h": {
+      "silueta K=2": 0.4156,
+      "silueta K=3": 0.3978,
+      "silueta K=4": 0.3635
+    },
+    "+ humedad": {
+      "silueta K=2": 0.4048,
+      "silueta K=3": 0.3706,
+      "silueta K=4": 0.3465
+    },
+    "+ temperatura media 24 h": {
+      "silueta K=2": 0.4118,
+      "silueta K=3": 0.3172,
+      "silueta K=4": 0.3134
+    }
+  },
+  "kmeans_mejora": false,
+  "rl": {
+    "v1 · Q-Learning": {
+      "recompensa": -5.988,
+      "demanda_satisfecha_pct": 98.794,
+      "insatisfecha_kwh": 137.841,
+      "desperdicio_kwh": 39.469,
+      "costo": 9964.788
+    },
+    "v2 · Q-Learning": {
+      "recompensa": -6.319,
+      "demanda_satisfecha_pct": 98.756,
+      "insatisfecha_kwh": 141.988,
+      "desperdicio_kwh": 57.535,
+      "costo": 9990.526
+    },
+    "v1 · mejor heurística": {
+      "recompensa": -7.435,
+      "demanda_satisfecha_pct": 98.842,
+      "insatisfecha_kwh": 132.498,
+      "desperdicio_kwh": 291.186,
+      "costo": 10192.69
+    },
+    "v2 · mejor heurística": {
+      "recompensa": -7.226,
+      "demanda_satisfecha_pct": 98.9,
+      "insatisfecha_kwh": 125.931,
+      "desperdicio_kwh": 289.682,
+      "costo": 10214.483
+    }
+  },
+  "rl_hiperparametros": {
+    "episodios": 10000,
+    "alfa": 0.2,
+    "gamma": 0.9
+  },
+  "rl_semillas_ganan": 5,
+  "rl_violaciones": 0,
+  "rl_desv": 0.2636635729834987,
+  "rl_dias": {
+    "entrenamiento": 207,
+    "prueba": 62
+  },
+  "alternativa_muestra": {
+    "candidatos": 110,
+    "sitios": [
+      1,
+      4
+    ],
+    "usos": 8
+  }
+}
