@@ -86,15 +86,20 @@ class EntornoEnergia:
             insatisfecha = -balance - descarga
         self.reserva = float(np.clip(self.reserva + carga - descarga, 0.0, p.capacidad))
         costo = p.precios[bloque] * suministro
-        recompensa = (p.premio_cobertura * (insatisfecha <= 1e-9)
-                      - (p.castigo_insatisfecha * insatisfecha + p.castigo_desperdicio * desperdicio
-                         + p.peso_costo * costo) / p.demanda_referencia)
+        cobertura = p.premio_cobertura * (insatisfecha <= 1e-9)
+        r_deficit = -p.castigo_insatisfecha * insatisfecha / p.demanda_referencia
+        r_desperdicio = -p.castigo_desperdicio * desperdicio / p.demanda_referencia
+        r_costo = -p.peso_costo * costo / p.demanda_referencia
+        recompensa = cobertura + r_deficit + r_desperdicio + r_costo
+        r_reserva = 0.0
         self.t += 1
         terminado = self.t >= HORAS
         if terminado:
-            recompensa += p.valor_reserva * (self.reserva - p.capacidad / 2) / p.demanda_referencia
+            r_reserva = p.valor_reserva * (self.reserva - p.capacidad / 2) / p.demanda_referencia
+            recompensa += r_reserva
         detalle = {"demanda": demanda, "suministro": suministro, "carga": carga,
                    "descarga": descarga, "desperdicio": desperdicio, "insatisfecha": insatisfecha,
                    "costo": costo, "reserva": self.reserva, "restringido": restringido,
-                   "maximo": maximo}
+                   "maximo": maximo, "r_cobertura": float(cobertura), "r_deficit": r_deficit,
+                   "r_desperdicio": r_desperdicio, "r_costo": r_costo, "r_reserva": r_reserva}
         return self.observar(), float(recompensa), terminado, detalle

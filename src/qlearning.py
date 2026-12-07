@@ -108,6 +108,8 @@ def evaluar(entorno, politica, dias, repeticiones=5):
                 "desperdicio_kwh": t["desperdicio"].sum(),
                 "costo": t["costo"].sum(),
                 "reserva_final_pct": 100 * t["reserva"].iloc[-1] / entorno.p.capacidad,
+                **{k: t[k].sum() for k in ("r_cobertura", "r_deficit", "r_desperdicio",
+                                           "r_costo", "r_reserva")},
                 "violaciones": int(((t["suministro"] > t["maximo"] + 1e-9) | (t["reserva"] < -1e-9)
                                     | (t["reserva"] > entorno.p.capacidad + 1e-9)).sum()),
             })

@@ -1,13 +1,15 @@
-"""Demostración en consola del agente, hora a hora, antes y después de entrenar.
+"""Demostración en consola de los tres modelos, ejecutados en vivo con los modelos guardados.
 
 Uso (desde la carpeta del proyecto, tras ejecutar los notebooks 01-05):
-    python -m src.demo                 # día laborable representativo de prueba
-    python -m src.demo --fecha 2016-11-15 --pausa 0.6
-No vuelve a entrenar ni a descargar datos: usa models/tabla_q.npy y data/processed/predicciones.csv.
+    python -m src.demo                          # los tres modelos
+    python -m src.demo --modelo regresion       # o kmeans, o qlearning
+    python -m src.demo --modelo qlearning --fecha 2016-11-15 --pausa 0.3
+No descarga datos ni vuelve a entrenar: usa models/ y data/processed/.
 """
 import argparse
 import time
 
+import joblib
 import numpy as np
 import pandas as pd
 
@@ -60,8 +62,49 @@ def un_paso_de_aprendizaje(env, dia, semilla):
           f" - ({antes:.4f})) = {Q[s, 1]:.4f}")
 
 
+def demo_regresion(fecha, edificio=1048):
+    guardado = joblib.load(C.MODELOS / "regresion_lineal.joblib")
+    modelo, X = guardado["modelo"], guardado["variables"]
+    d = U.leer_procesados()
+    d = d[d["utilizable"]]
+    prueba = d[d["particion"] == "prueba"]
+    m = U.metricas_regresion(prueba["consumo"], modelo.predict(prueba[X]))
+    base = U.metricas_regresion(prueba["consumo"], prueba["consumo_h1"])
+    print("\n##### 1. REGRESIÓN LINEAL (predicción calculada ahora) #####")
+    print(f"Prueba completa: MAE {m['MAE']:.2f} kWh, R2 {m['R2']:.3f} | persistencia: MAE {base['MAE']:.2f}")
+    dia = d[(d["building_id"] == edificio) & (d["timestamp"].dt.strftime("%Y-%m-%d") == fecha)]
+    if dia.empty:
+        print(f"El edificio {edificio} no tiene datos utilizables el {fecha}.")
+        return
+    nota = "" if fecha >= C.INICIO_PRUEBA else " (día de ENTRENAMIENTO: no sirve como evaluación)"
+    print(f"Edificio {edificio}, {fecha}{nota}:  hora   real  predicción  error")
+    for hora, real, pred in zip(dia["hora"], dia["consumo"], modelo.predict(dia[X])):
+        if hora % 3 == 0:
+            print(f"{'':27}{hora:>4} {real:7.1f} {pred:10.1f} {real - pred:7.1f}")
+
+
+def demo_kmeans(fecha, edificio=1048):
+    g = joblib.load(C.MODELOS / "kmeans.joblib")
+    d = U.leer_procesados()
+    dia = d[(d["building_id"] == edificio) & (d["timestamp"].dt.strftime("%Y-%m-%d") == fecha)
+            & d["consumo"].notna() & d["media_24h"].notna()]
+    p5, p95 = g["percentiles"].loc[edificio, 0.05], g["percentiles"].loc[edificio, 0.95]
+    X = pd.DataFrame({"carga": (dia["consumo"] - p5) / (p95 - p5),
+                      "cambio": (dia["consumo"] - dia["media_24h"]) / (p95 - p5)})
+    grupos = g["kmeans"].predict(g["escalador"].transform(X))
+    print("\n##### 2. K-MEANS (asignación calculada ahora) #####")
+    centros = g["escalador"].inverse_transform(g["kmeans"].cluster_centers_)
+    for k, nombre in g["nombres"].items():
+        print(f"Centroide demanda {nombre:<5}: carga {centros[k][0]:.2f}, cambio {centros[k][1]:+.2f}")
+    print(f"Edificio {edificio}, {fecha}:  hora  carga  cambio  grupo")
+    for hora, c, ch, k in zip(dia["hora"], X["carga"], X["cambio"], grupos):
+        if hora % 3 == 0:
+            print(f"{'':27}{hora:>4} {c:6.2f} {ch:+7.2f}  {g['nombres'][k]}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--modelo", choices=["todos", "regresion", "kmeans", "qlearning"], default="todos")
     ap.add_argument("--fecha", help="AAAA-MM-DD (día completo)")
     ap.add_argument("--pausa", type=float, default=0.0, help="segundos entre horas")
     args = ap.parse_args()
@@ -69,6 +112,13 @@ def main():
     fecha = args.fecha or fecha_representativa(dias)
     if fecha not in dias:
         raise SystemExit(f"No hay datos completos para {fecha}")
+    if args.modelo in ("todos", "regresion"):
+        demo_regresion(fecha)
+    if args.modelo in ("todos", "kmeans"):
+        demo_kmeans(fecha)
+    if args.modelo not in ("todos", "qlearning"):
+        return
+    print("\n##### 3. Q-LEARNING #####")
     # Misma semilla que el notebook 05: posición del día dentro de la prueba
     semilla = sorted(f for f in dias if f >= C.INICIO_PRUEBA).index(fecha) if fecha >= C.INICIO_PRUEBA else 0
     print(f"Fecha: {fecha} (demanda real; batería, tarifas y restricciones simuladas)")

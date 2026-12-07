@@ -53,6 +53,18 @@ def test_penalizaciones():
     assert r_ok > r_exceso > r_falta
 
 
+def test_recompensa_coincide_con_la_formula_publicada():
+    env = nuevo(semilla=11)
+    rng = np.random.default_rng(4)
+    for hora in range(24):
+        _, r, _, d = env.step(int(rng.integers(3)))
+        esperada = (1.0 * (d["insatisfecha"] <= 1e-9)
+                    - (10 * d["insatisfecha"] + 2 * d["desperdicio"] + d["costo"]) / P.demanda_referencia)
+        if hora == 23:
+            esperada += 0.9 * (d["reserva"] - P.capacidad / 2) / P.demanda_referencia
+        assert r == pytest.approx(esperada)
+
+
 def test_episodio_termina_en_24_horas():
     env = nuevo()
     finales = [env.step(1)[2] for _ in range(24)]

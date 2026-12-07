@@ -1,0 +1,32 @@
+Fecha de ejecución: 2026-12-07 · Python 3.11.17 · Windows 11
+numpy 2.4.6 | pandas 3.1.1 | scikit-learn 1.9.1 | matplotlib 3.11.2 | seaborn 0.13.2
+
+$ python -m pytest -q
+..................                                                       [100%]
+18 passed in 2.02s
+
+$ python -m src.demo --modelo regresion
+##### 1. REGRESIÓN LINEAL (predicción calculada ahora) #####
+Prueba completa: MAE 5.36 kWh, R2 0.977 | persistencia: MAE 5.74
+Edificio 1048, 2016-10-28:  hora   real  predicción  error
+                              0    93.4       91.4     2.0
+                              3    88.7       93.5    -4.8
+                              6   142.4      132.0    10.4
+                              9   235.6      223.9    11.7
+
+$ python -m src.demo --modelo kmeans
+##### 2. K-MEANS (asignación calculada ahora) #####
+Centroide demanda baja : carga 0.13, cambio -0.19
+Centroide demanda media: carga 0.46, cambio +0.06
+Centroide demanda alta : carga 0.90, cambio +0.40
+Edificio 1048, 2016-10-28:  hora  carga  cambio  grupo
+                              0   0.08   -0.44  baja
+                              3   0.05   -0.47  baja
+                              6   0.34   -0.17  baja
+
+$ python -m src.demo --modelo qlearning   (resumen)
+Fecha: 2016-10-28 (demanda real; batería, tarifas y restricciones simuladas)
+Recompensa acumulada del día: -60.62
+Recompensa acumulada del día: -20.99
+Un paso de aprendizaje: Q(s=24, media) = -0.0053 + 0.1*(0.517 + 0.95*0.0071 - (-0.0053)) = 0.0476
+Resumen: antes -60.62 · después -20.99
