@@ -16,3 +16,5 @@ __pycache__/
 LI22*
 .pytest_cache/
 ~$*
+# Datos derivados en subcarpetas (versiones experimentales): tampoco se publican
+data/processed/**/*.csv
