@@ -13,8 +13,8 @@
     ],
     "capacidad": 684.2905769348145,
     "umbrales_demanda": [
-      376.93558925733356,
-      488.51858056970894
+      377.73178573199124,
+      489.3484886386971
     ],
     "demanda_referencia": 402.49554790492266,
     "eficiencia": 0.9,
@@ -47,147 +47,152 @@
     99
   ],
   "estados": 180,
-  "estados_visitados": 146,
+  "estados_visitados": 147,
   "rejilla": [
     {
       "episodios": 10000,
       "alfa": 0.05,
       "gamma": 0.9,
-      "recompensa validación": -5.1966,
-      "desv.": 0.4666
+      "recompensa validación": -4.9578,
+      "desv.": 0.1627
     },
     {
       "episodios": 10000,
       "alfa": 0.05,
       "gamma": 0.95,
-      "recompensa validación": -4.9987,
-      "desv.": 0.0929
+      "recompensa validación": -4.7697,
+      "desv.": 0.183
     },
     {
       "episodios": 10000,
       "alfa": 0.05,
       "gamma": 0.99,
-      "recompensa validación": -5.7135,
-      "desv.": 1.1688
+      "recompensa validación": -6.1684,
+      "desv.": 0.8111
     },
     {
       "episodios": 10000,
       "alfa": 0.1,
       "gamma": 0.9,
-      "recompensa validación": -5.328,
-      "desv.": 0.4952
+      "recompensa validación": -5.4454,
+      "desv.": 0.3056
     },
     {
       "episodios": 10000,
       "alfa": 0.1,
       "gamma": 0.95,
-      "recompensa validación": -4.7919,
-      "desv.": 0.074
+      "recompensa validación": -4.6881,
+      "desv.": 0.1207
     },
     {
       "episodios": 10000,
       "alfa": 0.1,
       "gamma": 0.99,
-      "recompensa validación": -5.2679,
-      "desv.": 0.2153
+      "recompensa validación": -5.0348,
+      "desv.": 0.2823
     },
     {
       "episodios": 10000,
       "alfa": 0.2,
       "gamma": 0.9,
-      "recompensa validación": -5.2482,
-      "desv.": 0.4293
+      "recompensa validación": -5.3625,
+      "desv.": 0.3661
     },
     {
       "episodios": 10000,
       "alfa": 0.2,
       "gamma": 0.95,
-      "recompensa validación": -5.3906,
-      "desv.": 0.18
+      "recompensa validación": -6.1156,
+      "desv.": 0.8303
     },
     {
       "episodios": 10000,
       "alfa": 0.2,
       "gamma": 0.99,
-      "recompensa validación": -5.2035,
-      "desv.": 0.4018
+      "recompensa validación": -5.4934,
+      "desv.": 0.6281
     },
     {
       "episodios": 30000,
       "alfa": 0.1,
       "gamma": 0.95,
-      "recompensa validación": -4.9731,
-      "desv.": 0.2519
+      "recompensa validación": -5.0056,
+      "desv.": 0.4642
     },
     {
       "episodios": 60000,
       "alfa": 0.1,
       "gamma": 0.95,
-      "recompensa validación": -4.9358,
-      "desv.": 0.1778
+      "recompensa validación": -4.9714,
+      "desv.": 0.1906
     }
   ],
   "progreso": [
     {
       "episodios": 0,
-      "recompensa": -24.43,
-      "insatisfecha_kwh": 642.5,
-      "desperdicio_kwh": 531.21,
-      "costo": 10048.85
+      "recompensa": -24.44,
+      "insatisfecha_kwh": 643.7,
+      "desperdicio_kwh": 529.31,
+      "costo": 10043.92
     },
     {
       "episodios": 100,
-      "recompensa": -12.3,
-      "insatisfecha_kwh": 306.99,
-      "desperdicio_kwh": 26.63,
-      "costo": 10088.56
+      "recompensa": -12.12,
+      "insatisfecha_kwh": 302.74,
+      "desperdicio_kwh": 26.32,
+      "costo": 10079.16
     },
     {
       "episodios": 500,
-      "recompensa": -6.26,
-      "insatisfecha_kwh": 135.86,
-      "desperdicio_kwh": 14.5,
-      "costo": 10128.53
+      "recompensa": -6.59,
+      "insatisfecha_kwh": 145.03,
+      "desperdicio_kwh": 9.98,
+      "costo": 10141.49
     },
     {
       "episodios": 1000,
-      "recompensa": -6.4,
-      "insatisfecha_kwh": 139.23,
-      "desperdicio_kwh": 13.6,
-      "costo": 10202.83
+      "recompensa": -7.4,
+      "insatisfecha_kwh": 167.21,
+      "desperdicio_kwh": 11.35,
+      "costo": 10147.15
     },
     {
       "episodios": 2500,
-      "recompensa": -6.35,
-      "insatisfecha_kwh": 139.61,
-      "desperdicio_kwh": 16.03,
-      "costo": 10197.69
+      "recompensa": -6.91,
+      "insatisfecha_kwh": 151.89,
+      "desperdicio_kwh": 31.47,
+      "costo": 10170.83
     },
     {
       "episodios": 5000,
-      "recompensa": -5.44,
-      "insatisfecha_kwh": 109.76,
-      "desperdicio_kwh": 53.11,
-      "costo": 10199.82
+      "recompensa": -5.52,
+      "insatisfecha_kwh": 118.27,
+      "desperdicio_kwh": 22.62,
+      "costo": 10127.93
     },
     {
       "episodios": 10000,
-      "recompensa": -5.4,
-      "insatisfecha_kwh": 115.02,
-      "desperdicio_kwh": 45.18,
-      "costo": 10112.41
+      "recompensa": -5.03,
+      "insatisfecha_kwh": 103.33,
+      "desperdicio_kwh": 43.67,
+      "costo": 10080.04
     }
   ],
   "comparacion": {
     "Agente sin entrenar": {
-      "recompensa": -24.212,
-      "demanda_satisfecha_pct": 94.308,
-      "insatisfecha_kwh": 633.967,
-      "desperdicio_kwh": 572.812,
-      "costo": 10012.107,
-      "reserva_final_pct": 51.623,
+      "recompensa": -24.342,
+      "demanda_satisfecha_pct": 94.268,
+      "insatisfecha_kwh": 638.379,
+      "desperdicio_kwh": 573.491,
+      "costo": 10008.941,
+      "reserva_final_pct": 51.489,
+      "r_cobertura": 19.213,
+      "r_deficit": -15.861,
+      "r_desperdicio": -2.85,
+      "r_costo": -24.867,
+      "r_reserva": 0.023,
       "violaciones": 0.0,
-      "desv_recompensa": 6.789
+      "desv_recompensa": 6.808
     },
     "Aleatoria": {
       "recompensa": -26.876,
@@ -196,6 +201,11 @@
       "desperdicio_kwh": 586.032,
       "costo": 9834.259,
       "reserva_final_pct": 49.077,
+      "r_cobertura": 18.855,
+      "r_deficit": -18.371,
+      "r_desperdicio": -2.912,
+      "r_costo": -24.433,
+      "r_reserva": -0.014,
       "violaciones": 0.0,
       "desv_recompensa": 0.161
     },
@@ -206,6 +216,11 @@
       "desperdicio_kwh": 305.175,
       "costo": 9322.61,
       "reserva_final_pct": 37.416,
+      "r_cobertura": 17.371,
+      "r_deficit": -21.539,
+      "r_desperdicio": -1.516,
+      "r_costo": -23.162,
+      "r_reserva": -0.193,
       "violaciones": 0.0,
       "desv_recompensa": 0.0
     },
@@ -216,46 +231,70 @@
       "desperdicio_kwh": 2322.048,
       "costo": 12521.836,
       "reserva_final_pct": 93.813,
+      "r_cobertura": 23.132,
+      "r_deficit": -2.044,
+      "r_desperdicio": -11.538,
+      "r_costo": -31.11,
+      "r_reserva": 0.67,
       "violaciones": 0.0,
       "desv_recompensa": 0.0
     },
     "Heurística: pronóstico": {
-      "recompensa": -9.092,
-      "demanda_satisfecha_pct": 98.088,
-      "insatisfecha_kwh": 217.42,
+      "recompensa": -9.193,
+      "demanda_satisfecha_pct": 98.059,
+      "insatisfecha_kwh": 220.627,
       "desperdicio_kwh": 0.702,
-      "costo": 10148.196,
-      "reserva_final_pct": 45.852,
+      "costo": 10148.372,
+      "reserva_final_pct": 45.937,
+      "r_cobertura": 21.568,
+      "r_deficit": -5.481,
+      "r_desperdicio": -0.003,
+      "r_costo": -25.214,
+      "r_reserva": -0.062,
       "violaciones": 0.0,
       "desv_recompensa": 0.0
     },
     "Heurística: tarifa": {
-      "recompensa": -7.346,
-      "demanda_satisfecha_pct": 98.865,
-      "insatisfecha_kwh": 130.033,
+      "recompensa": -7.435,
+      "demanda_satisfecha_pct": 98.842,
+      "insatisfecha_kwh": 132.498,
       "desperdicio_kwh": 291.186,
-      "costo": 10194.819,
-      "reserva_final_pct": 49.085,
+      "costo": 10192.69,
+      "reserva_final_pct": 49.036,
+      "r_cobertura": 22.642,
+      "r_deficit": -3.292,
+      "r_desperdicio": -1.447,
+      "r_costo": -25.324,
+      "r_reserva": -0.015,
       "violaciones": 0.0,
       "desv_recompensa": 0.0
     },
     "Q-Learning entrenado": {
-      "recompensa": -6.376,
-      "demanda_satisfecha_pct": 98.668,
-      "insatisfecha_kwh": 152.464,
-      "desperdicio_kwh": 45.028,
-      "costo": 9990.383,
-      "reserva_final_pct": 43.201,
+      "recompensa": -5.988,
+      "demanda_satisfecha_pct": 98.794,
+      "insatisfecha_kwh": 137.841,
+      "desperdicio_kwh": 39.469,
+      "costo": 9964.788,
+      "reserva_final_pct": 41.084,
+      "r_cobertura": 22.526,
+      "r_deficit": -3.425,
+      "r_desperdicio": -0.196,
+      "r_costo": -24.758,
+      "r_reserva": -0.136,
       "violaciones": 0.0,
-      "desv_recompensa": 1.038
+      "desv_recompensa": 0.327
     }
   },
   "por_semilla": {
-    "42": -8.111278466168597,
-    "7": -5.549089669195705,
-    "123": -6.45785474485968,
-    "2024": -6.1222447547140995,
-    "99": -5.637289258490056
+    "42": -5.551839126730602,
+    "7": -5.8024792360433395,
+    "123": -6.415466898801487,
+    "2024": -6.094394917605992,
+    "99": -6.077209040291672
   },
-  "semillas_que_superan_heuristica": 4
+  "semillas_que_superan_heuristica": 5,
+  "dias_descartados": {
+    "entrenamiento": 83,
+    "prueba": 12
+  }
 }

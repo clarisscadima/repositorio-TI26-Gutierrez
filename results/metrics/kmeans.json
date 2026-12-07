@@ -94,10 +94,10 @@
       "K=5": 0.3256
     },
     "carga + media + temperatura": {
-      "K=2": 0.3675,
-      "K=3": 0.3153,
-      "K=4": 0.2817,
-      "K=5": 0.2899
+      "K=2": 0.3688,
+      "K=3": 0.3174,
+      "K=4": 0.2813,
+      "K=5": 0.2906
     }
   },
   "centroides": {
@@ -119,7 +119,7 @@
       "carga": 0.1298,
       "cambio": -0.1877,
       "consumo_kWh": 66.0772,
-      "temperatura": 13.6709,
+      "temperatura": 13.6367,
       "hora_mediana": 8.0,
       "fin_de_semana": 0.3648
     },
@@ -127,7 +127,7 @@
       "carga": 0.462,
       "cambio": 0.0601,
       "consumo_kWh": 77.1245,
-      "temperatura": 14.4004,
+      "temperatura": 14.4083,
       "hora_mediana": 13.0,
       "fin_de_semana": 0.2635
     },
@@ -135,7 +135,7 @@
       "carga": 0.8946,
       "cambio": 0.4025,
       "consumo_kWh": 132.0064,
-      "temperatura": 12.9709,
+      "temperatura": 13.0488,
       "hora_mediana": 13.0,
       "fin_de_semana": 0.1201
     }
