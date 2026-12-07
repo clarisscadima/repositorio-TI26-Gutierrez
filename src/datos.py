@@ -32,17 +32,9 @@ def cargar_electricidad(tam_bloque=2_000_000):
 
 
 def clima_a_hora_local(clima):
-    """Convierte las marcas de tiempo del clima de UTC a la hora local de cada sitio.
-
-    En el cambio de horario de otoño una hora local se repite: se promedia.
-    """
-    partes = []
-    for sitio, g in clima.groupby("site_id"):
-        local = (g["timestamp"].dt.tz_localize("UTC")
-                 .dt.tz_convert(C.ZONAS_HORARIAS[sitio]).dt.tz_localize(None))
-        g = g.assign(timestamp=local).groupby(["site_id", "timestamp"], as_index=False).mean()
-        partes.append(g)
-    return pd.concat(partes, ignore_index=True)
+    """Convierte el clima de UTC a la hora local estándar de cada sitio (desfase fijo)."""
+    desfase = pd.to_timedelta(clima["site_id"].map(C.DESFASE_CLIMA), unit="h")
+    return clima.assign(timestamp=clima["timestamp"] + desfase)
 
 
 def calidad_por_edificio(electricidad):
@@ -58,12 +50,12 @@ def calidad_por_edificio(electricidad):
 
 
 def candidatos(electricidad, edificios, clima):
-    """Edificios con serie casi completa, pocos ceros, unidades en kWh y clima utilizable."""
+    """Edificios con serie casi completa, pocos ceros, sitios no excluidos y clima utilizable."""
     t = calidad_por_edificio(electricidad).join(edificios.set_index("building_id"))
     presion_nula = clima["sea_level_pressure"].isna().groupby(clima["site_id"]).mean()
     sitios_ok = presion_nula[presion_nula < 0.5].index
     return t[(t["completitud"] >= 0.99) & (t["ceros"] < 0.01) & (t["mediana"] > 0)
-             & (~t["site_id"].isin(C.SITIOS_KBTU)) & (t["site_id"].isin(sitios_ok))]
+             & (~t["site_id"].isin(C.SITIOS_EXCLUIDOS)) & (t["site_id"].isin(sitios_ok))]
 
 
 def seleccionar_edificios(cand):

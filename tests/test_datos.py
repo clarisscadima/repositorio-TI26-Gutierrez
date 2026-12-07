@@ -35,9 +35,24 @@ def test_union_no_multiplica_filas_y_detecta_duplicados():
         datos.unir(consumo, edificios, pd.concat([clima, clima]), [1])
 
 
-def test_clima_de_utc_a_hora_local():
-    clima = pd.DataFrame({"site_id": [3], "timestamp": [pd.Timestamp("2016-01-15 19:00")], "air_temperature": [5.0]})
-    assert datos.clima_a_hora_local(clima)["timestamp"].iloc[0] == pd.Timestamp("2016-01-15 14:00")
+@pytest.mark.parametrize("sitio,utc,local", [
+    (3, "2016-01-15 19:00", "2016-01-15 14:00"),
+    (3, "2016-07-15 19:00", "2016-07-15 14:00"),   # sin horario de verano
+    (4, "2016-07-15 22:00", "2016-07-15 14:00"),
+    (12, "2016-07-15 14:00", "2016-07-15 14:00"),
+])
+def test_clima_de_utc_a_hora_local(sitio, utc, local):
+    clima = pd.DataFrame({"site_id": [sitio], "timestamp": [pd.Timestamp(utc)], "air_temperature": [5.0]})
+    assert datos.clima_a_hora_local(clima)["timestamp"].iloc[0] == pd.Timestamp(local)
+
+
+def test_la_muestra_no_incluye_sitios_con_otra_unidad():
+    assert set(C.SITIOS_NO_KWH) == {0, 7}
+    muestra = C.PROCESADOS / "muestra.csv"
+    if not muestra.exists():
+        pytest.skip("requiere los datos: ejecutar el notebook 01")
+    sitios = set(pd.read_csv(muestra, usecols=["site_id"])["site_id"])
+    assert not sitios & set(C.SITIOS_NO_KWH)
 
 
 def test_variables_no_usan_el_futuro():
