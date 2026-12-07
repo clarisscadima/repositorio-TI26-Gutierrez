@@ -186,7 +186,7 @@ campo(pie, "PAGE", "1")
 titulo = doc.add_paragraph()
 r = titulo.add_run("Índice de contenido")
 r.bold, r.font.size, r.font.color.rgb = True, Pt(15), AZUL
-campo(doc.add_paragraph(), 'TOC \\o "1-2" \\h \\z \\u', "Actualizar el índice en Word (F9)")
+campo(doc.add_paragraph(), 'TOC \\o "1-1" \\h \\z \\u', "Actualizar el índice en Word (F9)")
 salto()
 
 # ---------------------------------------------------------------- 1 a 4
