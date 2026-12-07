@@ -1,0 +1,121 @@
+{
+  "filas_train": 20216100,
+  "por_medidor": {
+    "0": 12060910,
+    "1": 4182440,
+    "2": 2708713,
+    "3": 1264037
+  },
+  "candidatos": 709,
+  "edificios": [
+    618,
+    1048,
+    746,
+    321,
+    1316
+  ],
+  "filas_muestra": 43920,
+  "columnas_muestra": 16,
+  "numericas": 11,
+  "categoricas": 4,
+  "calidad": {
+    "filas": 43920,
+    "nulos_originales": 23,
+    "ceros": 55,
+    "congelados": 78,
+    "picos_entrenamiento": 4
+  },
+  "nulos_clima_pct": {
+    "site_id": 0.0,
+    "timestamp": 0.0,
+    "air_temperature": 0.04,
+    "cloud_coverage": 49.49,
+    "dew_temperature": 0.08,
+    "precip_depth_1_hr": 35.98,
+    "sea_level_pressure": 7.6,
+    "wind_direction": 4.48,
+    "wind_speed": 0.22
+  },
+  "nulos_edificios_pct": {
+    "site_id": 0.0,
+    "building_id": 0.0,
+    "primary_use": 0.0,
+    "square_feet": 0.0,
+    "year_built": 53.42,
+    "floor_count": 75.5
+  },
+  "tabla_edificios": [
+    {
+      "building_id": 321,
+      "site_id": 3,
+      "primary_use": "Public services",
+      "square_feet": 15913
+    },
+    {
+      "building_id": 618,
+      "site_id": 4,
+      "primary_use": "Education",
+      "square_feet": 148032
+    },
+    {
+      "building_id": 746,
+      "site_id": 6,
+      "primary_use": "Office",
+      "square_feet": 17879
+    },
+    {
+      "building_id": 1048,
+      "site_id": 12,
+      "primary_use": "Education",
+      "square_feet": 275610
+    },
+    {
+      "building_id": 1316,
+      "site_id": 14,
+      "primary_use": "Entertainment/public assembly",
+      "square_feet": 49975
+    }
+  ],
+  "estadisticas": [
+    {
+      "building_id": 321,
+      "mean": 35.33,
+      "median": 34.19,
+      "min": 15.52,
+      "max": 72.9,
+      "std": 9.34
+    },
+    {
+      "building_id": 618,
+      "mean": 119.24,
+      "median": 106.8,
+      "min": 65.8,
+      "max": 295.6,
+      "std": 38.12
+    },
+    {
+      "building_id": 746,
+      "mean": 63.21,
+      "median": 62.07,
+      "min": 29.03,
+      "max": 95.18,
+      "std": 7.67
+    },
+    {
+      "building_id": 1048,
+      "mean": 135.13,
+      "median": 107.33,
+      "min": 22.17,
+      "max": 363.29,
+      "std": 61.92
+    },
+    {
+      "building_id": 1316,
+      "mean": 53.01,
+      "median": 45.94,
+      "min": 0.0,
+      "max": 119.12,
+      "std": 22.65
+    }
+  ]
+}
