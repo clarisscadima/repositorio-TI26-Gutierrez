@@ -1,0 +1,150 @@
+{
+  "variables": [
+    "carga",
+    "cambio"
+  ],
+  "evaluacion": [
+    {
+      "K": 2,
+      "inercia": 27055.067,
+      "silueta": 0.539,
+      "estabilidad (ARI)": 0.9979,
+      "grupo más pequeño": 0.3223
+    },
+    {
+      "K": 3,
+      "inercia": 18378.3771,
+      "silueta": 0.4177,
+      "estabilidad (ARI)": 0.9728,
+      "grupo más pequeño": 0.1807
+    },
+    {
+      "K": 4,
+      "inercia": 14107.1901,
+      "silueta": 0.3766,
+      "estabilidad (ARI)": 0.9745,
+      "grupo más pequeño": 0.1377
+    },
+    {
+      "K": 5,
+      "inercia": 11555.2447,
+      "silueta": 0.3581,
+      "estabilidad (ARI)": 0.9584,
+      "grupo más pequeño": 0.0812
+    },
+    {
+      "K": 6,
+      "inercia": 9863.3283,
+      "silueta": 0.3704,
+      "estabilidad (ARI)": 0.9467,
+      "grupo más pequeño": 0.0654
+    },
+    {
+      "K": 7,
+      "inercia": 8633.4025,
+      "silueta": 0.3733,
+      "estabilidad (ARI)": 0.9615,
+      "grupo más pequeño": 0.058
+    },
+    {
+      "K": 8,
+      "inercia": 7593.5916,
+      "silueta": 0.3642,
+      "estabilidad (ARI)": 0.9423,
+      "grupo más pequeño": 0.0341
+    },
+    {
+      "K": 9,
+      "inercia": 6848.399,
+      "silueta": 0.3451,
+      "estabilidad (ARI)": 0.6707,
+      "grupo más pequeño": 0.0404
+    },
+    {
+      "K": 10,
+      "inercia": 6172.7423,
+      "silueta": 0.3381,
+      "estabilidad (ARI)": 0.8397,
+      "grupo más pequeño": 0.0203
+    }
+  ],
+  "alternativas": {
+    "carga": {
+      "K=2": 0.6352,
+      "K=3": 0.5941,
+      "K=4": 0.5652,
+      "K=5": 0.5651
+    },
+    "carga + cambio": {
+      "K=2": 0.539,
+      "K=3": 0.4177,
+      "K=4": 0.3766,
+      "K=5": 0.3581
+    },
+    "carga + media 24 h": {
+      "K=2": 0.4657,
+      "K=3": 0.3628,
+      "K=4": 0.3775,
+      "K=5": 0.3602
+    },
+    "carga + hora": {
+      "K=2": 0.3169,
+      "K=3": 0.3301,
+      "K=4": 0.3375,
+      "K=5": 0.3256
+    },
+    "carga + media + temperatura": {
+      "K=2": 0.3675,
+      "K=3": 0.3153,
+      "K=4": 0.2817,
+      "K=5": 0.2899
+    }
+  },
+  "centroides": {
+    "baja": {
+      "carga": 0.1263,
+      "cambio": -0.1891
+    },
+    "media": {
+      "carga": 0.4623,
+      "cambio": 0.0642
+    },
+    "alta": {
+      "carga": 0.8952,
+      "cambio": 0.4
+    }
+  },
+  "perfil": {
+    "baja": {
+      "carga": 0.1298,
+      "cambio": -0.1877,
+      "consumo_kWh": 66.0772,
+      "temperatura": 13.6709,
+      "hora_mediana": 8.0,
+      "fin_de_semana": 0.3648
+    },
+    "media": {
+      "carga": 0.462,
+      "cambio": 0.0601,
+      "consumo_kWh": 77.1245,
+      "temperatura": 14.4004,
+      "hora_mediana": 13.0,
+      "fin_de_semana": 0.2635
+    },
+    "alta": {
+      "carga": 0.8946,
+      "cambio": 0.4025,
+      "consumo_kWh": 132.0064,
+      "temperatura": 12.9709,
+      "hora_mediana": 13.0,
+      "fin_de_semana": 0.1201
+    }
+  },
+  "tamanos": {
+    "baja": 21191,
+    "media": 14733,
+    "alta": 7668
+  },
+  "n_entrenamiento": 34778,
+  "silueta_prueba": 0.39851469255029964
+}
