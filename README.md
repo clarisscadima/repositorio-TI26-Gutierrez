@@ -22,11 +22,11 @@ Muestra: 43.920 registros horarios de 2016 (5 edificios, solo electricidad), 16 
 ## Resultados principales
 | Modelo | Resultado en prueba | Referencia |
 |---|---|---|
-| Regresión lineal | MAE 5,38 kWh · RMSE 8,18 · R² 0,977 | Persistencia: 5,74 · 10,16 · 0,965 |
+| Regresión lineal | MAE 5,36 kWh · RMSE 8,17 · R² 0,977 | Persistencia: 5,74 · 10,16 · 0,965 |
 | K-Means (K=3) | Silueta 0,42 (prueba 0,40) · estabilidad 0,97 | K=2: silueta 0,54 |
-| Q-Learning | Recompensa −6,38/día · 98,7 % de demanda cubierta | Mejor heurística: −7,35 · 98,9 % |
+| Q-Learning | Recompensa −5,99/día · 98,8 % de demanda cubierta | Mejor heurística: −7,44 · 98,8 % |
 
-Lectura honesta: la regresión **no** supera a la persistencia en 3 de los 5 edificios, la silueta favorece K=2 y la ventaja del agente sobre una buena regla es pequeña (4 de 5 semillas la superan).
+Lectura honesta: la regresión **no** supera a la persistencia en 3 de los 5 edificios, la silueta favorece K=2 y la ventaja del agente sobre una regla sencilla es modesta (por menos desperdicio y costo, no por más cobertura). Ver [auditoría](docs/AUDITORIA_FINAL.md).
 
 ## Requisitos e instalación
 Python 3.11.
@@ -66,8 +66,10 @@ Ejecuta los notebooks **en orden** (cada uno usa lo que generan los anteriores):
 
 ```powershell
 python -m pytest -q                     # pruebas
-python -m src.demo --pausa 0.3          # agente hora a hora, antes y después
+python -m src.demo                      # los tres modelos en vivo
 ```
+
+Opcional: `python -m src.verificar_fuentes CARPETA` contrasta unidades y desfase horario con Building Data Genome 2.
 
 Semilla 42. En un clon limpio, con las versiones de `requirements.txt`, las métricas de `results/metrics/` se reprodujeron exactamente.
 
@@ -91,7 +93,7 @@ docs/        informe, presentación, defensa y seguimiento
 * Para regenerar documentos: `python docs/generar_informe.py`, `python docs/generar_presentacion.py` y `docs/exportar_pdf.ps1` (Windows con Microsoft Office).
 
 ## Limitaciones
-Cinco edificios con series casi completas y un solo año; prueba solo en otoño-invierno; predicción a una hora con datos observados; la corrección horaria del clima se infiere de las zonas horarias publicadas; el entorno de refuerzo es una simulación, no una red eléctrica real.
+Cinco edificios con series casi completas y un solo año; prueba solo en otoño-invierno; predicción a una hora con datos observados; no se sabe si los medidores aplican horario de verano; year_built y floor_count casi no tienen dato en la muestra; el filtro de sitios tuvo un error documentado que no afecta a las unidades de los edificios elegidos; el entorno de refuerzo es una simulación, no una red eléctrica real.
 
 ## Asistencia de inteligencia artificial
 El código, los análisis y los documentos se desarrollaron **con asistencia de un asistente de inteligencia artificial (Claude Code)** a partir de las especificaciones de la estudiante, quien es responsable de revisarlos, comprenderlos y defenderlos.

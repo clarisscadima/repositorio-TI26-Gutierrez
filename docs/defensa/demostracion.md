@@ -15,21 +15,26 @@ Deja los notebooks ya ejecutados: basta con mostrar las salidas.
 | Orden | Archivo | Qué mostrar | Qué decir |
 |---|---|---|---|
 | 1 | `notebooks/02_preprocessing.ipynb` | Comprobación de `consumo_h1` y `consumo_h24` | "No uso información futura." |
-| 2 | `notebooks/03_supervised_model.ipynb` | Tabla de métricas (§5) y semana del edificio 1048 (§7) | MAE 5,38 frente a 5,74; no gana en todos |
+| 2 | `notebooks/03_supervised_model.ipynb` | Tabla de métricas (§5) y semana del edificio 1048 (§7) | MAE 5,36 frente a 5,74; no gana en todos |
 | 3 | `notebooks/04_unsupervised_model.ipynb` | Codo/silueta (§3) y gráfico de grupos (§4) | K=2 es más nítido; K=3 por interpretación |
 | 4 | `notebooks/05_reinforcement_learning.ipynb` | "Un paso de interacción" (§5), curva (§7), tabla de estrategias (§8) | Observa → decide → recibe → aprende |
-| 5 | Terminal | Agente hora a hora | Antes y después |
+| 5 | Terminal | **Los tres modelos ejecutados en vivo** | El documento pide demostrar la ejecución |
 
-## El agente en vivo
+## Ejecución en vivo de los tres modelos
 En el terminal de VS Code (*Terminal → New Terminal*):
 
 ```powershell
-C:\Users\ASUS\.venvs\ti26\Scripts\python.exe -m src.demo --pausa 0.3
+C:\Users\ASUS\.venvs\ti26\Scripts\python.exe -m src.demo --modelo regresion
+C:\Users\ASUS\.venvs\ti26\Scripts\python.exe -m src.demo --modelo kmeans
+C:\Users\ASUS\.venvs\ti26\Scripts\python.exe -m src.demo --modelo qlearning --pausa 0.3
 ```
 
-Muestra el día 2016-10-28: **antes −60,62, después −30,41**, y al final el cálculo de una actualización de Q.
+Cargan los modelos guardados y calculan en ese momento, para el día 2016-10-28:
+* **Regresión:** MAE 5,36 en toda la prueba y real frente a predicción cada 3 horas.
+* **K-Means:** los tres centroides y el grupo asignado a cada hora.
+* **Q-Learning:** **antes −60,62, después −20,99**, y el cálculo de una actualización de Q.
 Señala una fila y léela: estado, acción, demanda, suministro, reserva, déficit y recompensa.
-Para otro día: `... -m src.demo --fecha 2016-11-15`. Si no hay datos completos de esa fecha, el programa lo avisa.
+Para otro día añade `--fecha 2016-11-15`. Si no hay datos completos de esa fecha, el programa lo avisa.
 
 ## Si algo falla
 | Problema | Solución rápida |

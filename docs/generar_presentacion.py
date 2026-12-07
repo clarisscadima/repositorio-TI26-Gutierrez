@@ -165,7 +165,7 @@ for i, (a, b) in enumerate(pasos):
     texto(s, x + 0.1, 3.55, 2.45, 0.7, b, 15, BLANCO, centro=True)
     if i < 3:
         caja(s, x + 2.7, 3.35, 0.4, 0.4, ACENTO, MSO_SHAPE.RIGHT_ARROW)
-texto(s, 0.6, 5.1, 12.1, 1, "El agente de Q-Learning observa el **pronóstico** de la regresión (nunca la demanda real) y usa umbrales obtenidos con K-Means.", 18, centro=True)
+texto(s, 0.6, 5.1, 12.1, 1, "El agente de Q-Learning observa el **pronóstico** de la regresión (nunca la demanda real) y usa umbrales obtenidos con un K-Means aparte sobre ese pronóstico.", 18, centro=True)
 
 # 5. Dataset
 s = diapositiva("Dataset: ASHRAE – Great Energy Predictor III", "Fuente: Kaggle · consumo horario, clima y edificios (2016)")
@@ -174,7 +174,7 @@ cifras(s, [(n(M["eda"]["filas_train"] / 1e6, 1) + " M", "lecturas originales"), 
 tabla(s, [["Edificio", "Sitio", "Uso", "Superficie (pies²)"]] +
       [[e["building_id"], e["site_id"], e["primary_use"], n(e["square_feet"], 0)] for e in M["eda"]["tabla_edificios"]],
       0.6, 3.55, 12.1, [2, 1.5, 5.6, 3])
-texto(s, 0.6, 6.2, 12.1, 0.7, "Solo electricidad (meter = 0). Un edificio típico por sitio y tipo de uso, con serie casi completa.", 15)
+texto(s, 0.6, 6.2, 12.1, 0.7, "Solo electricidad. Un edificio por sitio, con serie casi completa. En la muestra varían 9 de las 11 numéricas (año y pisos casi sin dato).", 15)
 
 # 6. Variables
 s = diapositiva("Variables utilizadas", "X = lo que se sabe antes de la hora · Y = consumo de la hora (kWh)")
@@ -192,8 +192,8 @@ texto(s, 0.6, 5.9, 12.1, 1, ["Laborables ≈ 1,17 veces la mediana; fin de seman
 # 9. Preprocesamiento
 s = diapositiva("Preprocesamiento", "Regla de oro: para la hora t solo se usa lo conocido hasta t−1")
 tabla(s, [["Problema", "Qué se hizo"],
-          ["Clima en UTC y consumo en hora local", "Conversión a la zona horaria de cada sitio"],
-          ["Sitios en kBTU (0 y 10)", "Excluidos para trabajar solo en kWh"],
+          ["Clima desfasado respecto al consumo", "Desfase fijo por sitio, verificado con BDG2"],
+          ["Sitios en kBTU y MJ (0 y 7)", "Verificado: los 5 edificios elegidos están en kWh"],
           [f"{M['preprocesamiento']['ceros']} ceros y {M['preprocesamiento']['congelados']} horas congeladas", "Marcados como nulos (no se inventa consumo)"],
           ["Nulos del clima (nubes 49 %)", "Último valor conocido o mediana de entrenamiento"],
           ["Texto y escalas distintas", "One-hot y estandarización (solo con entrenamiento)"]], 0.6, 1.9, 12.1, [5.2, 6.9], 16, 0.55)
@@ -214,8 +214,8 @@ tabla(s, [["Modelo", "MAE (kWh)", "RMSE (kWh)", "R²"]] + [[k, n(v["MAE"]), n(v[
 imagen(s, "sup_02_semana", 7.2, 1.8, 5.6, 2.8)
 cifras(s, [(n(REG["mejora_mae_vs_persistencia"] * 100, 1) + " %", "menos MAE que repetir la hora anterior")], 4.6, 0.6, 3.0, 1.55)
 caja(s, 3.9, 4.6, 8.8, 1.55)
-texto(s, 4.1, 4.65, 8.5, 1.45, ["**Honestidad:** la persistencia gana en 3 de los 5 edificios (321, 746 y 1316).", "La mejora viene de los edificios con ciclo diario más marcado (618 y 1048)."], 17, vi=MSO_ANCHOR.MIDDLE)
-texto(s, 0.6, 6.35, 12.1, 0.6, "Sin sobreajuste visible: MAE de entrenamiento 5,46 y de prueba 5,38 kWh.", 15, centro=True)
+texto(s, 4.1, 4.65, 8.5, 1.45, ["**La persistencia gana en 3 de los 5 edificios** (321, 746 y 1316).", "En validación, un modelo por edificio la habría superado en los 5: el modelo único es la causa."], 17, vi=MSO_ANCHOR.MIDDLE)
+texto(s, 0.6, 6.35, 12.1, 0.6, f"Mejora real pero pequeña: IC 95 % de {n(REG['intervalo']['global'][1])} a {n(REG['intervalo']['global'][2])} kWh. Sin sobreajuste: MAE 5,46 en entrenamiento y {n(REG['prueba']['Regresión lineal']['MAE'])} en prueba.", 15, centro=True)
 
 # 12. K-Means: fundamentos
 s = diapositiva("K-Means: fundamentos", "No supervisado: agrupa horas parecidas sin etiquetas")
@@ -276,7 +276,7 @@ imagen(s, "rl_01_aprendizaje", 0.5, 1.75, 12.3, 5.15)
 
 # 20. Antes y después
 s = diapositiva("Antes y después del entrenamiento", "Día laborable representativo (franjas rojas = suministro restringido)")
-imagen(s, "rl_04_jornada", 0.5, 1.7, 12.3, 5.25)
+imagen(s, "rl_04_jornada", 0.4, 1.65, 12.5, 5.4)
 
 # 21. Comparación de estrategias
 s = diapositiva("Comparación de estrategias", f"{RL['dias']['prueba']} días no vistos, mismas condiciones, 0 violaciones de restricciones")
@@ -284,7 +284,7 @@ tabla(s, [["Estrategia", "Recompensa", "Satisfecha %", "Insatisfecha kWh/día", 
       [[k, n(v["recompensa"]), n(v["demanda_satisfecha_pct"]), n(v["insatisfecha_kwh"], 0), n(v["desperdicio_kwh"], 0), n(v["costo"], 0)] for k, v in RL["comparacion"].items()],
       0.6, 1.85, 12.1, [3.6, 1.6, 1.7, 2, 1.9, 1.3], 15, 0.45)
 caja(s, 0.6, 5.7, 12.1, 1.1)
-texto(s, 0.85, 5.75, 11.7, 1.0, f"Muy superior a no entrenar. Frente a la mejor regla la ventaja es **pequeña e incierta**: la superan {RL['semillas_que_superan_heuristica']} de 5 semillas.", 18, vi=MSO_ANCHOR.MIDDLE)
+texto(s, 0.85, 5.75, 11.7, 1.0, f"Las {RL['semillas_que_superan_heuristica']} semillas superan a la mejor regla, pero la ventaja es **modesta**: gana por desperdiciar y gastar menos, no por cubrir más demanda.", 18, vi=MSO_ANCHOR.MIDDLE)
 
 # 22. Tres modelos
 q = RL["comparacion"]["Q-Learning entrenado"]
@@ -298,8 +298,8 @@ tabla(s, [["", "Regresión lineal", "K-Means", "Q-Learning"],
 
 # 23. Conclusiones
 s = diapositiva("Conclusiones y limitaciones")
-tarjetas(s, [("Conclusiones", ["La hora anterior es el dato más valioso para predecir.", "La demanda alta se asocia a la actividad (hora y día).", "El agente aprende, pero una buena regla compite de cerca."]),
-             ("Limitaciones", ["5 edificios y un solo año.", "Predicción a una hora con datos observados.", "El entorno energético es simulado."]),
+tarjetas(s, [("Conclusiones", ["La hora anterior es el dato más valioso para predecir.", "La demanda alta se asocia a la actividad (hora y día).", "El agente aprende, pero una regla sencilla queda cerca."]),
+             ("Limitaciones", ["5 edificios y un solo año.", "Predicción a una hora con datos observados.", "El entorno energético es simulado.", "Año y pisos casi sin dato en la muestra."]),
              ("Mejoras", ["Un modelo por edificio.", "Más edificios y años; horizonte de 24 h.", "Estados más finos y batería más realista."])], 1.6, 5.0, tam=18, tam_titulo=22)
 
 # 24. Referencias

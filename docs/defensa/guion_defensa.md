@@ -1,6 +1,7 @@
 # Guion de defensa
 
-Duración orientativa: 15 minutos (el documento oficial no fija el tiempo; confírmalo con el docente).
+Duración completa: unos **20 minutos** más la demostración (el documento oficial no fija el tiempo; confírmalo).
+**Versión de 12 minutos:** resume en una frase las diapositivas 3, 4, 6, 9, 11, 14 y 21, y muestra la 18 sin detenerte.
 No lo memorices palabra por palabra: entiende la idea de cada diapositiva y cuéntala con tus palabras.
 
 **1. Portada** (20 s)
@@ -16,13 +17,13 @@ No lo memorices palabra por palabra: entiende la idea de cada diapositiva y cué
 → *Cada objetivo tiene su algoritmo.*
 
 **4. Solución propuesta** (45 s)
-"La regresión lineal pronostica. K-Means separa niveles de demanda. Q-Learning decide. Se conectan: el agente mira el pronóstico de la regresión, nunca la demanda real, y usa cortes obtenidos con K-Means."
+"La regresión lineal pronostica. K-Means separa niveles de demanda. Q-Learning decide. Se conectan: el agente mira el pronóstico de la regresión, nunca la demanda real, y usa cortes obtenidos con un segundo K-Means, aplicado solo al pronóstico."
 Ejemplo: "Es como una tienda: primero calculo cuánto venderé, luego clasifico el día como flojo, normal o fuerte, y con eso decido cuánto pedir."
 → *Veamos los datos.*
 
 **5. Dataset** (60 s)
 "Uso ASHRAE Great Energy Predictor III, de Kaggle: 20,2 millones de lecturas y 1.449 edificios. Trabajo solo con electricidad y con 5 edificios completos durante 2016: 43.920 registros horarios. Elegí el edificio más típico de cada tipo de uso, en sitios distintos."
-Si preguntan por las categóricas: primary_use, site_id y building_id (identificadores).
+Si preguntan por las categóricas: primary_use, site_id y building_id (identificadores). Reconoce que año y pisos casi no tienen dato en la muestra.
 → *Con esos datos construyo las variables.*
 
 **6. Variables** (45 s)
@@ -34,7 +35,7 @@ Si preguntan por las categóricas: primary_use, site_id y building_id (identific
 → *También encontré problemas que había que corregir.*
 
 **8. Preprocesamiento** (75 s)
-"Tres hallazgos: el clima venía en hora UTC y el consumo en hora local; dos sitios estaban en otra unidad, kBTU; y había ceros y lecturas congeladas. Corregí la hora, excluí esos sitios y marqué los fallos como nulos, sin inventar consumo. La regla de oro: para la hora t solo uso lo conocido hasta t−1. Entreno hasta el 18 de octubre y pruebo después."
+"Tres hallazgos: el clima venía desfasado respecto al consumo; hay sitios medidos en otras unidades; y había ceros y lecturas congeladas. Resté las horas de desfase de cada sitio, comprobé que mis cinco edificios están en kWh y marqué los fallos como nulos, sin inventar consumo. La regla de oro: para la hora t solo uso lo conocido hasta t−1. Entreno hasta el 18 de octubre y pruebo después."
 Ejemplo de fuga: "Sería como estudiar con las respuestas del examen."
 → *Primer algoritmo.*
 
@@ -44,7 +45,7 @@ Ejemplo: "Como el precio de un taxi: tarifa base más un tanto por kilómetro."
 → *¿Qué tan bien predice?*
 
 **10. Regresión: resultados** (75 s)
-"En prueba se equivoca en promedio 5,38 kWh y su R² es 0,977. La comparé con repetir la hora anterior, que se equivoca 5,74. Mejora un 6,3 %, y más en errores grandes. Pero soy transparente: en 3 de los 5 edificios repetir la hora anterior es mejor. Usar un solo modelo para edificios tan distintos es una limitación."
+"En prueba se equivoca en promedio 5,36 kWh y su R² es 0,977. Repetir la hora anterior se equivoca 5,74. Mejora un 6,6 %: poco, pero no es casualidad. En 3 de los 5 edificios repetir la hora anterior es mejor. Lo investigué con datos de entrenamiento: con un modelo por edificio habría ganado en los cinco. No cambié el modelo después de ver la prueba."
 → *Segundo algoritmo.*
 
 **11. K-Means: fundamentos** (45 s)
@@ -53,7 +54,7 @@ Ejemplo: "Ordenar ropa sin etiquetas, juntando lo que se parece."
 → *¿Cuántos grupos?*
 
 **12. K-Means: cuántos grupos** (60 s)
-"Probé de 2 a 10. La silueta, que mide qué tan separados están, prefiere 2. Elegí 3 porque el escenario pide bajo, medio y alto, sigue siendo estable y se interpreta bien. Lo digo claramente: es una decisión mía, apoyada en parte por los datos."
+"Probé de 2 a 10. La silueta, que mide qué tan separados están, prefiere 2. Elegí 3 porque el escenario pide bajo, medio y alto, sigue siendo estable y se interpreta bien. El codo no es claro. Lo digo claramente: es una decisión mía, apoyada en parte por los datos."
 → *Estos son los tres grupos.*
 
 **13. K-Means: resultados** (45 s)
@@ -81,12 +82,12 @@ Ejemplo: "Ordenar ropa sin etiquetas, juntando lo que se parece."
 → *En un día concreto.*
 
 **19. Antes y después** (60 s)
-"Mismo día, mismas condiciones: pasa de −60,6 a −30,4 puntos y hay mucha menos demanda sin atender. Es un día difícil, con 7 horas de restricción, por eso queda por debajo del promedio."
+"Mismo día, mismas condiciones: pasa de −60,6 a −21,0 puntos y hay mucha menos demanda sin atender. Es un día difícil, con 7 horas de restricción, por eso queda muy por debajo del promedio de −6."
 (Aquí puede ir la demostración: ver `demostracion.md`.)
 → *Y en todos los días de prueba.*
 
 **20. Comparación de estrategias** (60 s)
-"En 62 días nuevos el agente promedia −6,4; sin entrenar, −24,2. Supera a la aleatoria y a las fijas. Frente a una regla bien pensada, −7,4, la ventaja es pequeña: 4 de 5 repeticiones la superan."
+"En 62 días nuevos el agente promedia −6,0; sin entrenar, −24,3. Supera a la aleatoria y a las fijas. Frente a una regla sencilla, −7,4, la ventaja es modesta aunque las 5 repeticiones la superan: desperdicia y gasta menos, pero no cubre más demanda."
 → *¿Cuál es el mejor de los tres?*
 
 **21. Los tres modelos** (45 s)

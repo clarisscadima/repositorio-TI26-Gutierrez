@@ -9,9 +9,9 @@
 
 **¿Cuántos usaste?** 43.920 (5 edificios × 8.784 horas de 2016). Tras limpiar y exigir historia completa quedan 42.566: 33.784 de entrenamiento y 8.782 de prueba.
 
-**¿Qué variables categóricas hay?** `primary_use` es la categoría descriptiva; `site_id` y `building_id` son identificadores categóricos; `meter` queda constante al filtrar electricidad. Si el docente no acepta identificadores como categóricas, es un punto a conversar.
+**¿Qué variables categóricas hay?** `primary_use` es la categoría descriptiva; `site_id` y `building_id` son identificadores categóricos; `meter` queda constante al filtrar electricidad. Si el docente no acepta identificadores como categóricas, solo queda una descriptiva: hay que preguntárselo antes.
 
-**¿Qué variables numéricas hay?** 11: meter_reading, square_feet, year_built, floor_count, air_temperature, cloud_coverage, dew_temperature, precip_depth_1_hr, sea_level_pressure, wind_direction, wind_speed.
+**¿Qué variables numéricas hay?** 11: meter_reading, square_feet, year_built, floor_count, air_temperature, cloud_coverage, dew_temperature, precip_depth_1_hr, sea_level_pressure, wind_direction, wind_speed. **Ojo:** year_built y floor_count solo tienen dato en un edificio, así que en la muestra varían 9.
 
 **¿Por qué esos edificios?** Regla fija: series casi completas, en kWh, y el de consumo más cercano a la mediana de su tipo, en sitios distintos. Son 618 y 1048 (educación), 746 (oficina), 321 (servicios públicos) y 1316 (entretenimiento). No los elegí por sus resultados.
 
@@ -24,9 +24,15 @@
 
 **¿Cómo trataste los atípicos?** Ceros (55) y valores congelados (78) como fallos. Picos extremos (4) solo en entrenamiento. Los demás atípicos son demanda real y se conservan.
 
-**¿Qué problemas tenía el dataset?** Clima en UTC, sitios en kBTU, muchos nulos en nubes y lluvia, ceros y lecturas congeladas.
+**¿Qué problemas tenía el dataset?** Clima desfasado, sitios en otras unidades, muchos nulos en nubes y lluvia, ceros y lecturas congeladas.
 
-**¿Cómo sabes que el clima estaba en UTC?** La temperatura máxima aparecía entre las 19 y 23 h en EE. UU. y a las 14 h en Europa, justo la diferencia con UTC según las zonas horarias publicadas para cada sitio. Tras corregir, la máxima cae por la tarde. No encontré una confirmación oficial de Kaggle.
+**¿Cómo sabes que el clima estaba desfasado?** La temperatura máxima aparecía entre las 19 y 23 h en EE. UU. Lo comprobé contra Building Data Genome 2, de los mismos autores: restando las horas de cada sitio, el clima coincide al 100 %.
+
+**¿Y el horario de verano?** Los autores no lo aplican al clima. No sé si los medidores lo aplican; es una limitación.
+
+**¿Cómo comprobaste las unidades?** Dividiendo el consumo de Kaggle entre el de BDG2: sitio 0 da 3,412 (kBTU), sitio 7 da 3,6 (MJ) y los demás 1. Mis cinco edificios dan 1.
+
+**¿Hubo errores en tu selección?** Sí: excluí el sitio 10, que sí está en kWh, y no excluí el 7. No afectó a las unidades de los elegidos, pero con el filtro correcto la regla habría escogido otros tres. Mantuve la muestra para no cambiarla después de ver resultados.
 
 **¿Por qué codificar?** El modelo opera con números; one-hot evita inventar un orden entre tipos de edificio.
 
@@ -34,7 +40,7 @@
 
 **¿Qué es la fuga de información?** Usar al entrenar algo que no se tendría al predecir. La evité con partición por fechas, variables desplazadas, parámetros calculados solo con entrenamiento y pruebas automáticas que alteran el futuro y comprueban que el pasado no cambia.
 
-**¿Cómo evitas el sobreajuste?** Modelos simples, validación temporal y comparación entrenamiento/prueba (MAE 5,46 y 5,38).
+**¿Cómo evitas el sobreajuste?** Modelos simples, validación temporal y comparación entrenamiento/prueba (MAE 5,46 y 5,36).
 
 ## Regresión lineal
 **¿Qué son X e Y?** X: las 25 variables conocidas antes de la hora. Y: el consumo eléctrico de esa hora en kWh.
@@ -49,13 +55,17 @@
 
 **¿Cómo se entrena?** Resolviendo las ecuaciones normales XᵀXβ = Xᵀy. Comprobé con NumPy que da lo mismo que scikit-learn.
 
-**MAE, MSE, RMSE, R².** MAE 5,38 kWh: error medio. MSE 66,89: error cuadrático medio (en kWh²). RMSE 8,18 kWh: su raíz, castiga errores grandes. R² 0,977: proporción de variación explicada.
+**MAE, MSE, RMSE, R².** MAE 5,36 kWh: error medio. MSE 66,81: error cuadrático medio (en kWh²). RMSE 8,17 kWh: su raíz, castiga errores grandes. R² 0,977: proporción de variación explicada.
 
 **¿El R² de 0,977 significa que es excelente?** No del todo. Incluye las diferencias de tamaño entre edificios. Por edificio va de 0,54 a 0,97, y la persistencia ya logra 0,965.
 
 **¿Por qué separación cronológica?** En producción se predice el futuro; barajar dejaría aprender de horas posteriores.
 
-**¿Por qué no gana en todos los edificios?** Es un solo modelo para comportamientos distintos y los edificios grandes pesan más en la pérdida (hipótesis). Mejora propuesta: un modelo por edificio.
+**¿Por qué no gana en todos los edificios?** Es un solo modelo para comportamientos distintos. Lo comprobé con validación dentro del entrenamiento: un modelo por edificio habría superado a la persistencia en los cinco (el global perdía en 321, 746 y 1316). No cambié el modelo final porque ya había visto la prueba.
+
+**¿La mejora global es significativa?** El intervalo del 95 % remuestreando días va de 0,08 a 0,64 kWh: es positiva pero pequeña.
+
+**¿Quitaste datos difíciles de la prueba?** Anulé 16 lecturas en cero. Al incluir las evaluables, el MAE pasa a 5,38 frente a 5,76: la conclusión no cambia.
 
 **¿Usas el clima del momento?** No, el de la hora anterior, observado. Para predecir más lejos harían falta pronósticos.
 
@@ -70,7 +80,9 @@
 
 **¿Cómo elegiste K?** Codo, silueta, estabilidad y el objetivo del escenario. La silueta prefiere K=2 (0,54 frente a 0,42); elegí 3 y lo justifico por interpretación.
 
-**¿Qué es el método del codo?** Mirar cuándo añadir grupos deja de reducir mucho la inercia.
+**¿Qué es el método del codo?** Mirar cuándo añadir grupos deja de reducir mucho la inercia. Aquí no hay un codo nítido.
+
+**¿El K-Means del agente es el mismo?** No. El del notebook 04 usa carga y cambio por edificio; el del entorno es otro, de una variable (pronóstico total), solo para fijar los cortes bajo/medio/alto.
 
 **¿Qué significa la silueta?** Compara la cercanía al propio grupo con la del grupo vecino, de −1 a 1. 0,42 es separación moderada.
 
@@ -103,13 +115,17 @@
 
 **¿Qué consecuencias futuras tiene?** La reserva: gastar la batería por la mañana deja sin respaldo en las horas de mayor demanda.
 
-**¿Por qué la recompensa es negativa?** Siempre se resta el costo de operar. Importa comparar estrategias.
+**¿Por qué la recompensa es negativa?** El costo resta unos 25 puntos al día a cualquier estrategia. Importa comparar.
+
+**¿Recompensa, demanda cubierta y costo dicen lo mismo?** No. La estrategia fija media es la más barata porque entrega menos, y es la peor en cobertura. La recompensa combina las tres cosas con pesos que yo elegí.
+
+**¿Usaste todos los días?** No: descarté los que tenían alguna hora sin dato (83 de entrenamiento y 12 de prueba).
 
 **¿Por qué 180 estados?** Suficientes para distinguir situaciones y pocos para visitarlos muchas veces (146 se visitaron).
 
 **¿Cómo elegiste los hiperparámetros?** Probé combinaciones en días de validación tomados del entrenamiento, no en prueba.
 
-**¿Es mejor que una regla simple?** En promedio sí (−6,4 frente a −7,4), pero 1 de 5 repeticiones no lo logra y la regla cubre algo más de demanda. No afirmo superioridad robusta.
+**¿Es mejor que una regla simple?** En recompensa sí (−6,0 frente a −7,4, las 5 semillas), por desperdiciar y gastar menos. En demanda cubierta no (98,79 % frente a 98,84 %). Y mi regla no está optimizada.
 
 **¿Por qué no Q-Learning directo sobre el CSV?** El CSV no reacciona a las decisiones. Hace falta un entorno donde la acción cambie el estado siguiente.
 

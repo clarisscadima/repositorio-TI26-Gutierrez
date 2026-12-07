@@ -195,7 +195,8 @@ P("La energía eléctrica debe producirse y distribuirse al ritmo en que se cons
   "de los edificios permite planificar el suministro, reducir desperdicios y evitar cortes. Este proyecto "
   "aplica tres enfoques de Machine Learning a datos horarios reales de edificios: aprendizaje supervisado "
   "para predecir el consumo, no supervisado para descubrir patrones de demanda y por refuerzo para aprender "
-  "una estrategia de distribución en un entorno simulado.")
+  "una estrategia de distribución en un entorno simulado. El tema es relevante porque anticipar la demanda "
+  "ayuda a planificar el suministro de edificios que consumen electricidad de forma continua.")
 
 H("2. Descripción del problema")
 P("Un operador necesita decidir, hora a hora, cuánta energía poner a disposición de un conjunto de "
@@ -224,16 +225,21 @@ tabla("Archivos originales utilizados", ["Archivo", "Filas", "Columnas", "Conten
        ["building_metadata.csv", "1.449", "6", "Sitio, uso, superficie, año y pisos"]], [4.2, 2.6, 2, 7.2])
 P(f"Solo se usa el medidor de electricidad ({n(EDA['por_medidor']['0'], 0)} registros). Las tres tablas se "
   "unen por building_id y por site_id + timestamp, con uniones de muchos a uno verificadas para no multiplicar filas.")
-P("**Unidades.** Los creadores del conjunto indican que dos sitios (0 y 10) registran en kBTU "
-  "(Miller, Kathirgamanathan et al., 2020, tabla 4); se excluyen para trabajar solo en kWh.")
-P("**Zona horaria.** El consumo está en hora local, pero en el archivo de clima la temperatura máxima "
-  "media aparece entre las 19 y las 23 h en los sitios de Estados Unidos y a las 14 h en los europeos. Eso "
-  "coincide con marcas de tiempo en UTC. Se convirtieron con la zona horaria publicada para cada sitio en "
-  "Building Data Genome Project 2; tras la corrección, la máxima cae entre las 15 y las 17 h.")
+P("**Unidades (verificadas).** Se compararon las lecturas de Kaggle con Building Data Genome Project 2, publicado "
+  "por los mismos autores (Miller, Kathirgamanathan et al., 2020). El sitio 0 viene en kBTU (3,412 veces el valor "
+  "en kWh) y el sitio 7 en MJ (3,6 veces); los demás coinciden. Los cinco edificios de la muestra coinciden en el "
+  "100 % de las horas, por lo que están en kWh.")
+P("**Zona horaria (verificada).** En el archivo de clima la temperatura máxima media aparece entre las 19 y las "
+  "23 h en los sitios de Estados Unidos. Restando un desfase fijo por sitio (0 h en los europeos; de −5 a −8 h en "
+  "los estadounidenses y canadienses), el clima coincide con el de Building Data Genome Project 2 en el 100 % de "
+  "las horas comparadas. No se aplica horario de verano.")
 P(f"**Muestra.** De {n(EDA['candidatos'], 0)} edificios que cumplen los filtros de calidad (≥ 99 % de horas, "
-  "< 1 % de ceros, kWh y presión disponible; calculados solo con entrenamiento) se tomó, con una regla "
+  "< 1 % de ceros, calculados solo con entrenamiento; sitios no excluidos y presión disponible) se tomó, con una regla "
   "determinista, el edificio de consumo más típico de cada tipo, cada uno de un sitio distinto. Resultado: "
   f"{n(EDA['filas_muestra'], 0)} registros continuos de un año.")
+P("**Error detectado en la auditoría.** El filtro excluyó los sitios 0 y 10. El 10 está en kWh (se excluyó sin "
+  "necesidad) y el 7, en MJ, debió excluirse. Ningún edificio elegido tiene otra unidad. Con el filtro correcto "
+  "la regla habría elegido otros tres edificios; se conserva la muestra para no cambiarla tras conocer resultados.")
 tabla("Edificios de la muestra", ["Edificio", "Sitio", "Uso", "Superficie (pies²)", "Consumo medio (kWh/h)"],
       [[e["building_id"], e["site_id"], e["primary_use"], n(e["square_feet"], 0), n(s["mean"], 1)]
        for e, s in zip(EDA["tabla_edificios"], EDA["estadisticas"])], [2, 1.5, 6, 3.2, 3.3])
@@ -241,7 +247,7 @@ tabla("Edificios de la muestra", ["Edificio", "Sitio", "Uso", "Superficie (pies�
 H("6. Justificación del dataset")
 tabla("Cumplimiento de los requisitos mínimos", ["Requisito", "Exigido", "Muestra"],
       [["Registros", "≥ 5.000", n(EDA["filas_muestra"], 0)], ["Columnas", "≥ 13", EDA["columnas_muestra"]],
-       ["Variables numéricas", "≥ 10", EDA["numericas"]],
+       ["Variables numéricas", "≥ 10", f"{EDA['numericas']} (9 con variación en la muestra)"],
        ["Variables categóricas", "≥ 3", f"{EDA['categoricas']} (3 con variación)"],
        ["Preprocesamiento necesario", "Sí", "Nulos, fallos de medición, codificación, escalado"]], [5.5, 3, 7.5])
 P("Interpretación utilizada: primary_use es una categoría descriptiva; building_id y site_id son "
@@ -249,17 +255,21 @@ P("Interpretación utilizada: primary_use es una categoría descriptiva; buildin
   "lectura no ha sido confirmada por el docente. El conjunto es adecuado porque contiene consumo real, "
   "clima y características del edificio, y continuidad horaria para los tres enfoques.")
 
+P("**Limitaciones del dataset.** De las 11 columnas numéricas, year_built y floor_count solo tienen dato en uno "
+  "de los cinco edificios: en la muestra hay **9 numéricas que varían**, y las 11 corresponden al conjunto unido. "
+  "Con un edificio por sitio, site_id y building_id contienen la misma información. Además: muchos nulos en "
+  "nubosidad y precipitación, fallos de medición, un solo año y ausencia de feriados y ocupación.")
 H("7. Diccionario de variables")
-tabla("Variables originales", ["Variable", "Tipo", "Descripción (unidad)"],
-      [["building_id", "categórica (id.)", "Edificio"], ["site_id", "categórica (id.)", "Sitio o campus"],
-       ["meter", "categórica", "Tipo de medidor (0 = electricidad)"], ["primary_use", "categórica", "Uso principal"],
-       ["timestamp", "temporal", "Fecha y hora local"], ["meter_reading", "numérica (objetivo)", "Consumo de la hora (kWh)"],
-       ["square_feet", "numérica", "Superficie (pies²)"], ["year_built", "numérica", "Año de construcción"],
-       ["floor_count", "numérica", "Número de pisos"], ["air_temperature", "numérica", "Temperatura del aire (°C)"],
-       ["dew_temperature", "numérica", "Temperatura de rocío (°C)"], ["cloud_coverage", "numérica ordinal", "Nubosidad (oktas)"],
-       ["precip_depth_1_hr", "numérica", "Precipitación en 1 h (mm; −1 = traza)"], ["sea_level_pressure", "numérica", "Presión (hPa)"],
-       ["wind_direction", "numérica circular", "Dirección del viento (grados)"], ["wind_speed", "numérica", "Velocidad del viento (m/s)"]],
-      [4, 3.8, 8.2])
+VARIABLES = [
+    ["building_id", "categórica (id.)", "int64", "Edificio"], ["site_id", "categórica (id.)", "int64", "Sitio o campus"],
+    ["meter", "categórica", "int64", "Tipo de medidor (0 = electricidad)"], ["primary_use", "categórica", "texto", "Uso principal"],
+    ["timestamp", "temporal", "datetime", "Fecha y hora local"], ["meter_reading", "numérica (objetivo)", "float64", "Consumo de la hora (kWh)"],
+    ["square_feet", "numérica", "int64", "Superficie (pies²)"], ["year_built", "numérica", "float64", "Año de construcción"],
+    ["floor_count", "numérica", "float64", "Número de pisos"], ["air_temperature", "numérica", "float64", "Temperatura del aire (°C)"],
+    ["dew_temperature", "numérica", "float64", "Temperatura de rocío (°C)"], ["cloud_coverage", "numérica ordinal", "float64", "Nubosidad (oktas)"],
+    ["precip_depth_1_hr", "numérica", "float64", "Precipitación en 1 h (mm; −1 = traza)"], ["sea_level_pressure", "numérica", "float64", "Presión (hPa)"],
+    ["wind_direction", "numérica circular", "float64", "Dirección del viento (grados)"], ["wind_speed", "numérica", "float64", "Velocidad del viento (m/s)"]]
+tabla("Variables originales", ["Variable", "Tipo", "Tipo de dato", "Descripción (unidad)"], VARIABLES, [3.6, 3.4, 2.2, 6.8])
 P("Variables generadas (no cuentan para los requisitos): calendario y su forma cíclica, consumo 1, 2, 24 y "
   "168 horas antes, promedio de las 24 horas previas, clima de la hora anterior, grados sobre y bajo 18 °C y "
   "codificación one-hot del uso.")
@@ -282,9 +292,9 @@ for archivo, tit, texto in [
     ("eda_02_distribucion", "Distribución del consumo absoluto y relativo",
      "La distribución absoluta mezcla tamaños. Dividir por la mediana de cada edificio permite compararlos."),
     ("eda_03_correlacion", "Matriz de correlación",
-     "Temperatura y rocío son muy redundantes. Las correlaciones con superficie reflejan diferencias entre solo cinco edificios."),
+     "Temperatura y rocío son muy redundantes. Se omiten year_built y floor_count por ser constantes. La correlación con la superficie refleja diferencias entre solo cinco edificios."),
     ("eda_04_temperatura", "Consumo según temperatura exterior",
-     "La relación depende del edificio: positiva en el 618 (r = 0,61), negativa en el 321 (−0,46) y el 746 (−0,41) y casi nula en los demás."),
+     "La relación depende del edificio: positiva en el 618 (r = 0,64), negativa en el 321 (−0,45) y el 746 (−0,40) y casi nula en los demás."),
     ("eda_05_hora_dia", "Perfiles por hora y día de la semana",
      "Hay ciclo diario, pero distinto en cada edificio: el 1316 alcanza el máximo por la tarde-noche. Los laborables superan al fin de semana."),
     ("eda_06_mes_estacion", "Consumo por mes y estación",
@@ -307,6 +317,7 @@ P("Regla principal: para predecir la hora t solo se usa lo conocido al terminar 
 tabla("Tratamientos aplicados", ["Problema", "Tratamiento", "Justificación"],
       [["Ceros en el consumo", f"Nulo ({PRE['ceros']} h)", "Un edificio operativo no consume 0 kWh"],
        ["Valor idéntico ≥ 24 h", f"Nulo ({PRE['congelados']} h)", "Medidor congelado"],
+       ["Ceros y congelados en prueba", "También se anulan (16 ceros)", "Efecto medido en §13"],
        ["Picos > Q3 + 3·IQR", f"Nulo solo en entrenamiento ({PRE['picos_entrenamiento']} h)", "No distorsionar el ajuste sin maquillar la prueba"],
        ["Nulos del clima", "Último valor (≤ 24 h) o mediana de entrenamiento", "La interpolación usaría el futuro"],
        ["year_built, floor_count", "Mediana por uso; no se usan en modelos", "Casi siempre faltan y son constantes"],
@@ -365,7 +376,7 @@ tabla("Selección de variables con validación temporal dentro del entrenamiento
       ["Conjunto", "Variables", "MAE validación (kWh)", "Desv."],
       [[s["conjunto"], s["variables"], n(s["MAE validación (kWh)"], 3), n(s["desv."], 3)] for s in REG["seleccion"]], [7, 2.2, 4, 2])
 P(f"Se eligió el conjunto «{REG['conjunto']}» ({len(REG['variables'])} variables): consumo histórico, calendario, "
-  "clima previo, superficie y uso. temp_prev se excluye por ser combinación exacta de los grados de calor y frío.")
+  "clima previo, superficie y uso. La temperatura entra como grados sobre y bajo 18 °C; temp_prev se excluye por ser combinación exacta de los grados de calor y frío.")
 
 H("13. Evaluación de la regresión lineal")
 tabla("Resultados en prueba, sobre exactamente los mismos registros", ["Modelo", "MAE", "MSE", "RMSE", "R²"],
@@ -376,10 +387,20 @@ tabla("Resultados por edificio en prueba",
       ["Edificio", "MAE modelo", "MAE persist.", "RMSE modelo", "RMSE persist.", "R²"],
       [[e["edificio"], n(e["MAE"]), n(e["MAE persist."]), n(e["RMSE"]), n(e["RMSE persist."]), n(e["R²"])] for e in REG["por_edificio"]])
 P(f"La regresión reduce el MAE global un {n(REG['mejora_mae_vs_persistencia'] * 100, 1)} % frente a la persistencia "
-  "y más el RMSE, es decir, evita sobre todo errores grandes. Sin embargo, **la persistencia es mejor en los "
-  "edificios 321, 746 y 1316**. Una explicación posible es que un único juego de coeficientes se aplica a cinco "
-  "comportamientos distintos y la pérdida cuadrática da más peso a los edificios grandes. El error de "
+  "y más el RMSE. Sin embargo, **la persistencia es mejor en los edificios 321, 746 y 1316**. El error de "
   "entrenamiento y de prueba son similares, sin señales de sobreajuste.")
+tabla("Mejora frente a la persistencia con intervalo de confianza del 95 % (bootstrap por días)",
+      ["Ámbito", "MAE persist. − MAE regresión", "Inferior", "Superior"],
+      [[k, n(v[0]), n(v[1]), n(v[2])] for k, v in REG["intervalo"].items()], [3, 5.5, 2.5, 2.5])
+tabla("Diagnóstico con validación dentro del entrenamiento (MAE en kWh)",
+      ["Edificio", "Persistencia", "Modelo global", "Modelo por edificio"],
+      [[d["edificio"], n(d["persistencia"]), n(d["modelo global"]), n(d["modelo por edificio"])] for d in REG["diagnostico"]], [3, 3.5, 3.5, 4])
+P("**Por qué pierde en tres edificios.** En validación, el modelo global ya era peor que la persistencia en esos "
+  "tres, mientras que un modelo por edificio la habría superado en los cinco. Un solo juego de coeficientes, "
+  "dominado por los edificios grandes de ciclo marcado, no se ajusta a los demás. El modelo final no se cambió "
+  "después de ver la prueba. Si en la prueba se incluyen las lecturas en cero evaluables "
+  f"({REG['filas_con_ceros']} filas), el MAE es {n(REG['con_ceros']['Regresión lineal']['MAE'])} frente a "
+  f"{n(REG['con_ceros']['Persistencia (t−1)']['MAE'])} kWh: la conclusión no cambia.")
 figura("sup_01_real_vs_pred", "Valores reales frente a predicciones y distribución del error", 15.5)
 figura("sup_02_semana", "Una semana de prueba en el edificio 1048", 15.5)
 figura("sup_03_residuos", "Residuos frente a predicción y error por hora", 15.5)
@@ -405,10 +426,13 @@ P("La variable carga sola logra la mayor silueta, pero en una dimensión el algo
 H("15. Evaluación de K-Means")
 tabla("Evaluación de K de 2 a 10", ["K", "Inercia", "Silueta", "Estabilidad (ARI)", "Grupo menor"],
       [[e["K"], n(e["inercia"], 0), n(e["silueta"], 3), n(e["estabilidad (ARI)"], 3), n(e["grupo más pequeño"] * 100, 1) + " %"] for e in KM["evaluacion"]])
+P("La silueta se calcula sobre una muestra aleatoria de 8.000 horas (semilla 42) por su costo de cálculo; la "
+  "estabilidad compara 5 ajustes sobre submuestras del 80 %.")
 figura("nosup_01_codo_silueta", "Método del codo, silueta y estabilidad", 15.5)
-P("**La silueta es máxima con K=2.** Se adopta K=3 porque el escenario plantea tres niveles, se sitúa en la "
-  "zona del codo, es estable (ARI 0,97) y sus centroides tienen una lectura clara. Es una decisión de "
-  "interpretación y no la única partición defendible.")
+P("**La silueta es máxima con K=2** (0,54 frente a 0,42). El codo no es nítido: la mayor reducción de inercia "
+  "ocurre al pasar de 2 a 3 (32 %) y después es progresiva. Se adopta K=3 porque el escenario plantea tres "
+  "niveles, es estable (ARI 0,97) y sus centroides tienen una lectura clara. Es una decisión de interpretación "
+  "y no la única partición defendible.")
 tabla("Centroides y perfil de los grupos", ["Grupo", "Carga", "Cambio", "Horas", "Consumo medio (kWh)", "Hora mediana", "Fin de semana"],
       [[g, n(KM["centroides"][g]["carga"]), n(KM["centroides"][g]["cambio"]), n(KM["tamanos"][g], 0),
         n(KM["perfil"][g]["consumo_kWh"], 1), n(KM["perfil"][g]["hora_mediana"], 0), n(KM["perfil"][g]["fin_de_semana"] * 100, 1) + " %"]
@@ -416,7 +440,7 @@ tabla("Centroides y perfil de los grupos", ["Grupo", "Carga", "Cambio", "Horas",
 figura("nosup_02_grupos", "Grupos y centroides en el espacio de variables", 11.5)
 figura("nosup_03_tamanos_centroides", "Tamaño de los grupos y valores de los centroides", 15.5)
 figura("nosup_04_perfiles", "Consumo, temperatura y reparto horario por grupo", 15.5)
-P(f"**Baja:** consumo cercano al mínimo y por debajo del día previo (noches y muchos fines de semana). "
+P(f"**Baja:** consumo cercano al mínimo y por debajo del día previo (incluye el 75 % de las horas de 0 a 6 h). "
   f"**Media:** nivel intermedio, parecido al promedio diario. **Alta:** cerca del máximo habitual y muy por "
   f"encima del día previo, sobre todo en laborables. La silueta en prueba es {n(KM['silueta_prueba'], 2)}. No se "
   "usó PCA porque las dos variables permiten graficar el espacio real.")
@@ -430,7 +454,7 @@ P("Como en el ejemplo del niño que gana ver televisión al terminar la tarea, e
   "edificios bajo un suministro y una batería comunes es una ficción de la simulación**: están en lugares "
   "distintos. Todo lo demás que sigue es simulado.")
 tabla("Estado observado (180 combinaciones)", ["Componente", "Niveles", "Cómo se obtiene"],
-      [["Demanda esperada", "3", "Pronóstico y umbrales de un K-Means de entrenamiento"], ["Reserva", "5", "Batería en tramos de 20 %"],
+      [["Demanda esperada", "3", "Pronóstico y umbrales de un K-Means aparte (1 variable)"], ["Reserva", "5", "Batería en tramos de 20 %"],
        ["Bloque horario (tarifa)", "6", "Bloques de 4 horas"], ["Disponibilidad", "2", "Normal o restringida"]], [4.5, 2, 9.5])
 tabla("Parámetros simulados", ["Parámetro", "Valor"],
       [["Suministro baja / media / alta (percentiles 20, 55, 90)", " / ".join(n(v, 0) for v in par["suministro"]) + " kWh"],
@@ -458,9 +482,12 @@ P(f"Seleccionados: {n(hp['episodios'], 0)} episodios, α = {n(hp['alfa'])}, γ =
 
 H("18. Entrenamiento y evaluación de Q-Learning")
 P(f"Se entrenó con {dias['entrenamiento']} días completos y se evaluó con {dias['prueba']} días posteriores no "
-  f"vistos, con 5 semillas. Se visitaron {RL['estados_visitados']} de {RL['estados']} estados (semilla 42).")
+  f"vistos, con 5 semillas. Se descartaron los días con alguna hora sin dato ({RL['dias_descartados']['entrenamiento']} "
+  f"de entrenamiento y {RL['dias_descartados']['prueba']} de prueba). Se visitaron {RL['estados_visitados']} de {RL['estados']} estados (semilla 42).")
 figura("rl_01_aprendizaje", "Recompensa por episodio, promedio móvil y evolución de ε", 15.5)
-figura("rl_02_progreso", "Progreso de la política según los episodios entrenados", 16)
+figura("rl_02_progreso", "Progreso de la política según los episodios entrenados", 14)
+P("La figura anterior se evalúa en días que forman parte del entrenamiento final: muestra el progreso, no es una "
+  "evaluación independiente.")
 figura("rl_04_jornada", "Una jornada representativa antes y después de entrenar", 16)
 P("El día mostrado es el laborable de prueba con demanda total mediana. Las franjas rojas marcan horas con "
   "suministro restringido.")
@@ -473,12 +500,22 @@ tabla("Promedios diarios en prueba (mismas condiciones para todas)",
       [[k, n(v["recompensa"]), n(v["demanda_satisfecha_pct"]), n(v["insatisfecha_kwh"], 0), n(v["desperdicio_kwh"], 0),
         n(v["costo"], 0), n(v["violaciones"], 0)] for k, v in ((k, RL["comparacion"][k]) for k in orden)],
       [4.6, 2.1, 2, 2, 2, 1.7, 1.8], tam=9)
-figura("rl_03_comparacion", "Comparación de estrategias", 16)
+tabla("Descomposición de la recompensa media diaria",
+      ["Estrategia", "Cobertura", "Déficit", "Desperdicio", "Costo", "Reserva", "Total"],
+      [[k, n(v["r_cobertura"]), n(v["r_deficit"]), n(v["r_desperdicio"]), n(v["r_costo"]), n(v["r_reserva"]), n(v["recompensa"])]
+       for k, v in RL["comparacion"].items()], [4.6, 2, 1.9, 2, 1.8, 1.8, 1.8], tam=9)
+P("**Recompensa, demanda cubierta y costo no miden lo mismo.** El costo resta unos 25 puntos a todas las "
+  "estrategias, por eso el total es negativo. Una estrategia puede costar menos solo por entregar menos energía "
+  "(la fija media es la más barata y la que más demanda deja sin atender). El costo está en unidades de tarifa "
+  "relativa, no en dinero.")
+figura("rl_03_comparacion", "Comparación de estrategias", 14)
 q = RL["comparacion"]["Q-Learning entrenado"]
-P(f"El agente entrenado supera claramente al agente sin entrenar y a las estrategias aleatoria y fijas. Su "
-  f"ventaja sobre la mejor heurística es **pequeña e incierta**: la superan {RL['semillas_que_superan_heuristica']} "
-  f"de 5 semillas (desviación entre semillas {n(q['desv_recompensa'])}). La heurística de tarifa cubre incluso "
-  "algo más de demanda; el agente gana por desperdiciar mucho menos.")
+h = RL["comparacion"]["Heurística: tarifa"]
+P(f"El agente entrenado supera al agente sin entrenar y a las estrategias aleatoria y fijas. Las "
+  f"{RL['semillas_que_superan_heuristica']} semillas superan a la mejor heurística (desviación entre semillas "
+  f"{n(q['desv_recompensa'])}), pero la ventaja es **modesta** ({n(q['recompensa'] - h['recompensa'])} puntos) y viene "
+  f"de desperdiciar menos y suministrar a menor costo. No cubre más demanda ({n(q['demanda_satisfecha_pct'])} % frente a "
+  f"{n(h['demanda_satisfecha_pct'])} %). La heurística no está optimizada.")
 
 # ---------------------------------------------------------------- 20-26
 H("20. Comparación de los tres enfoques")
@@ -496,19 +533,20 @@ H("21. Interpretación de resultados")
 lista(["El consumo de la hora anterior contiene casi toda la información útil a una hora vista: sin historia, el error de validación se multiplica por casi cuatro.",
        "Clima y edificio aportan poco una vez conocido el consumo reciente, aunque podrían importar en horizontes más largos.",
        "La demanda alta, media y baja se asocia más con la actividad (hora y día) que con la temperatura en esta muestra.",
-       "En la simulación, planificar con la batería reduce déficit y desperdicio, pero una regla bien diseñada compite de cerca."])
+       "En la simulación, el agente reduce déficit y desperdicio, pero una regla sencilla queda cerca y cubre la misma demanda."])
 H("22. Conclusiones")
 lista(["Se construyó un flujo reproducible desde los archivos originales hasta los tres modelos, con pruebas automáticas.",
        f"La regresión lineal obtiene MAE {n(REG['prueba']['Regresión lineal']['MAE'])} kWh y mejora modestamente a la persistencia en conjunto, no en todos los edificios.",
        "K-Means describe tres niveles de demanda interpretables, con separación moderada.",
-       "Q-Learning aprende una política muy superior a no entrenar y ligeramente superior en promedio a reglas simples, dentro de la simulación."], "List Number")
+       "Q-Learning aprende una política muy superior a no entrenar y modestamente superior a reglas simples, dentro de la simulación."], "List Number")
 H("23. Limitaciones")
 lista(["Cinco edificios con series casi completas: hay sesgo de selección y no se puede generalizar.",
        "Un solo año; la prueba cubre únicamente otoño e invierno.",
        "Predicción a una hora con clima y consumo observados, no pronosticados.",
-       "La zona horaria se corrigió con la zona publicada por sitio; no hay confirmación oficial de Kaggle de que el clima esté en UTC.",
+       "El filtro de sitios de la muestra tuvo un error (ver §5) y year_built y floor_count casi no aportan.",
+       "No se sabe si los medidores aplican horario de verano; el clima se alineó como lo publican los autores.",
        "El entorno de refuerzo no es una red eléctrica real: batería, tarifas, restricciones y recompensa son supuestos.",
-       "La ventaja del agente sobre una heurística depende de la semilla y de los parámetros de la recompensa."])
+       "La ventaja del agente depende de los parámetros de la recompensa y de la calidad de la regla comparada."])
 H("24. Posibles mejoras")
 lista(["Un modelo de regresión por edificio o con interacciones entre edificio, hora y temperatura.",
        "Validación con más edificios y más de un año; horizontes de 24 horas con pronóstico meteorológico.",
@@ -521,16 +559,26 @@ P("El código, los seis notebooks y las pruebas están en el repositorio; la sem
   "coincidieron. **El desarrollo del código, los análisis y la redacción se realizaron con asistencia de un "
   "asistente de inteligencia artificial**, a partir de las especificaciones de la estudiante, quien es "
   "responsable de revisar, comprender y defender el trabajo.")
-H("26. Referencias bibliográficas")
+H("26. Evidencias de ejecución")
+P("Salida real de las pruebas y de la demostración de los tres modelos con los modelos guardados:", False)
+for linea in (RAIZ / "results" / "metrics" / "evidencias_ejecucion.txt").read_text(encoding="utf-8").splitlines():
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after, p.paragraph_format.line_spacing = Pt(0), 1.0
+    r = p.add_run(linea)
+    r.font.name, r.font.size = "Consolas", Pt(8)
+H("27. Referencias bibliográficas")
 for ref in [
-    "Géron, A. (2022). Hands-on machine learning with Scikit-Learn, Keras, and TensorFlow: Concepts, tools, and techniques to build intelligent systems (3rd ed.). O'Reilly Media.",
-    "Howard, A., Balbach, C., Miller, C., Haberl, J., Gowri, K., & Dane, S. (2019). ASHRAE – Great Energy Predictor III [Conjunto de datos de competición]. Kaggle. https://www.kaggle.com/competitions/ashrae-energy-prediction",
-    "James, G., Witten, D., Hastie, T., Tibshirani, R., & Taylor, J. (2023). An introduction to statistical learning: With applications in Python. Springer. https://doi.org/10.1007/978-3-031-38747-0",
-    "Miller, C., Arjunan, P., Kathirgamanathan, A., Fu, C., Roth, J., Park, J. Y., Balbach, C., Gowri, K., Nagy, Z., Fontanini, A. D., & Haberl, J. (2020). The ASHRAE Great Energy Predictor III competition: Overview and results. Science and Technology for the Built Environment, 26(10), 1427–1447. https://doi.org/10.1080/23744731.2020.1795514",
-    "Miller, C., Kathirgamanathan, A., Picchetti, B., Arjunan, P., Park, J. Y., Nagy, Z., Raftery, P., Hobson, B. W., Shi, Z., & Meggers, F. (2020). The Building Data Genome Project 2, energy meter data from the ASHRAE Great Energy Predictor III competition. Scientific Data, 7, Article 368. https://doi.org/10.1038/s41597-020-00712-x",
-    "Sutton, R. S., & Barto, A. G. (2018). Reinforcement learning: An introduction (2nd ed.). MIT Press.",
+    "Géron, A. (2022). _Hands-on machine learning with Scikit-Learn, Keras, and TensorFlow: Concepts, tools, and techniques to build intelligent systems_ (3rd ed.). O'Reilly Media.",
+    "Howard, A., Balbach, C., Miller, C., Haberl, J., Gowri, K., & Dane, S. (2019). _ASHRAE – Great Energy Predictor III_ [Conjunto de datos]. Kaggle. https://www.kaggle.com/competitions/ashrae-energy-prediction",
+    "James, G., Witten, D., Hastie, T., Tibshirani, R., & Taylor, J. (2023). _An introduction to statistical learning: With applications in Python_. Springer. https://doi.org/10.1007/978-3-031-38747-0",
+    "Miller, C., Arjunan, P., Kathirgamanathan, A., Fu, C., Roth, J., Park, J. Y., Balbach, C., Gowri, K., Nagy, Z., Fontanini, A. D., & Haberl, J. (2020). The ASHRAE Great Energy Predictor III competition: Overview and results. _Science and Technology for the Built Environment, 26_(10), 1427–1447. https://doi.org/10.1080/23744731.2020.1795514",
+    "Miller, C., Kathirgamanathan, A., Picchetti, B., Arjunan, P., Park, J. Y., Nagy, Z., Raftery, P., Hobson, B. W., Shi, Z., & Meggers, F. (2020). The Building Data Genome Project 2, energy meter data from the ASHRAE Great Energy Predictor III competition. _Scientific Data, 7_, Article 368. https://doi.org/10.1038/s41597-020-00712-x",
+    "Sutton, R. S., & Barto, A. G. (2018). _Reinforcement learning: An introduction_ (2nd ed.). MIT Press.",
 ]:
-    p = doc.add_paragraph(ref)
+    p = doc.add_paragraph()
+    import re
+    for k, trozo in enumerate(re.split(r"(?<![A-Za-z0-9/])_|_(?![A-Za-z0-9])", ref)):
+        p.add_run(trozo).italic = k % 2 == 1
     p.paragraph_format.left_indent, p.paragraph_format.first_line_indent = Cm(1.27), Cm(-1.27)
 
 doc.core_properties.author = "Bricely Clariss Gutierrez Cadima"
