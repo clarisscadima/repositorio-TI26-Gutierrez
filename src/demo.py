@@ -33,8 +33,8 @@ def fecha_representativa(dias):
     return laborables[len(laborables) // 2][1]
 
 
-def jugar(env, Q, dia, titulo, pausa):
-    s = env.reset(*dia, semilla=C.SEMILLA, reserva_inicial=env.p.capacidad / 2)
+def jugar(env, Q, dia, semilla, titulo, pausa):
+    s = env.reset(*dia, semilla=semilla, reserva_inicial=env.p.capacidad / 2)
     print(f"\n=== {titulo} ===")
     print("hora estado (dem,res,bloq,restr) acción  demanda sumin. reserva déficit desperd. recompensa")
     total = 0.0
@@ -50,8 +50,8 @@ def jugar(env, Q, dia, titulo, pausa):
     return total
 
 
-def un_paso_de_aprendizaje(env, dia):
-    s = env.reset(*dia, semilla=C.SEMILLA, reserva_inicial=env.p.capacidad / 2)
+def un_paso_de_aprendizaje(env, dia, semilla):
+    s = env.reset(*dia, semilla=semilla, reserva_inicial=env.p.capacidad / 2)
     Q = Q_.tabla_inicial(C.SEMILLA)
     s2, r, fin, _ = env.step(1)
     antes, mejor_siguiente = Q[s, 1], Q[s2].max()
@@ -69,10 +69,12 @@ def main():
     fecha = args.fecha or fecha_representativa(dias)
     if fecha not in dias:
         raise SystemExit(f"No hay datos completos para {fecha}")
+    # Misma semilla que el notebook 05: posición del día dentro de la prueba
+    semilla = sorted(f for f in dias if f >= C.INICIO_PRUEBA).index(fecha) if fecha >= C.INICIO_PRUEBA else 0
     print(f"Fecha: {fecha} (demanda real; batería, tarifas y restricciones simuladas)")
-    antes = jugar(env, Q_.tabla_inicial(C.SEMILLA), dias[fecha], "ANTES de entrenar", args.pausa)
-    despues = jugar(env, Q, dias[fecha], "DESPUÉS de entrenar", args.pausa)
-    un_paso_de_aprendizaje(env, dias[fecha])
+    antes = jugar(env, Q_.tabla_inicial(C.SEMILLA), dias[fecha], semilla, "ANTES de entrenar", args.pausa)
+    despues = jugar(env, Q, dias[fecha], semilla, "DESPUÉS de entrenar", args.pausa)
+    un_paso_de_aprendizaje(env, dias[fecha], semilla)
     print(f"\nResumen: antes {antes:.2f} · después {despues:.2f}")
 
 
