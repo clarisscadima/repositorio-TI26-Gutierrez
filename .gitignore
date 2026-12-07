@@ -12,3 +12,7 @@ kaggle.json
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+# Documento del docente (contiene datos de otros estudiantes)
+LI22*
+.pytest_cache/
+~$*
