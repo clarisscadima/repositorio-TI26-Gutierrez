@@ -1,0 +1,177 @@
+{
+  "variables": [
+    "consumo_h1",
+    "consumo_h2",
+    "consumo_h24",
+    "consumo_h168",
+    "media_24h",
+    "hora_sen",
+    "hora_cos",
+    "dia_sen",
+    "dia_cos",
+    "fin_de_semana",
+    "mes_sen",
+    "mes_cos",
+    "grados_calor_prev",
+    "grados_frio_prev",
+    "rocio_prev",
+    "viento_prev",
+    "presion_prev",
+    "nubes_prev",
+    "lluvia_prev",
+    "dir_viento_sen",
+    "dir_viento_cos",
+    "square_feet",
+    "uso_Entertainment/public assembly",
+    "uso_Office",
+    "uso_Public services"
+  ],
+  "conjunto": "D. C + edificio",
+  "seleccion": [
+    {
+      "conjunto": "A. solo historia",
+      "variables": 5,
+      "MAE validación (kWh)": 5.6794,
+      "desv.": 0.2043
+    },
+    {
+      "conjunto": "B. historia + calendario",
+      "variables": 12,
+      "MAE validación (kWh)": 5.6606,
+      "desv.": 0.2181
+    },
+    {
+      "conjunto": "C. B + clima",
+      "variables": 21,
+      "MAE validación (kWh)": 5.6355,
+      "desv.": 0.223
+    },
+    {
+      "conjunto": "D. C + edificio",
+      "variables": 25,
+      "MAE validación (kWh)": 5.6223,
+      "desv.": 0.2311
+    },
+    {
+      "conjunto": "E. sin historia",
+      "variables": 20,
+      "MAE validación (kWh)": 21.3639,
+      "desv.": 1.6377
+    }
+  ],
+  "prueba": {
+    "Regresión lineal": {
+      "MAE": 5.3785785777973185,
+      "MSE": 66.89433291479496,
+      "RMSE": 8.178895580382168,
+      "R2": 0.9771865388643031
+    },
+    "Persistencia (t−1)": {
+      "MAE": 5.741547676187201,
+      "MSE": 103.22413253404423,
+      "RMSE": 10.15992778193055,
+      "R2": 0.9647967229327042
+    },
+    "Ayer a la misma hora (t−24)": {
+      "MAE": 12.72132835266558,
+      "MSE": 745.5130483890987,
+      "RMSE": 27.304084829730122,
+      "R2": 0.7457522601018707
+    },
+    "Semana anterior (t−168)": {
+      "MAE": 13.32828953151577,
+      "MSE": 708.3862995923585,
+      "RMSE": 26.615527415258157,
+      "R2": 0.7584138654107696
+    }
+  },
+  "entrenamiento": {
+    "MAE": 5.460402241353411,
+    "MSE": 68.16787715232068,
+    "RMSE": 8.256384024033807,
+    "R2": 0.9744329777516562
+  },
+  "mejora_mae_vs_persistencia": 0.06321798909643817,
+  "por_edificio": [
+    {
+      "edificio": 321,
+      "uso": "Public services",
+      "MAE": 3.716428906451935,
+      "MAE persist.": 3.184652729131353,
+      "RMSE": 5.026404125164949,
+      "RMSE persist.": 4.421926931979992,
+      "R²": 0.6748313722430083,
+      "MAE % del consumo medio": 10.641677494804823
+    },
+    {
+      "edificio": 618,
+      "uso": "Education",
+      "MAE": 5.766670816062254,
+      "MAE persist.": 6.676127210393682,
+      "RMSE": 7.860206513905324,
+      "RMSE persist.": 9.766268343973879,
+      "R²": 0.9427001417894013,
+      "MAE % del consumo medio": 4.886321548022829
+    },
+    {
+      "edificio": 746,
+      "uso": "Office",
+      "MAE": 3.0177448503794597,
+      "MAE persist.": 2.240420101152602,
+      "RMSE": 4.2640672491472955,
+      "RMSE persist.": 3.509745475057351,
+      "R²": 0.5410711119482497,
+      "MAE % del consumo medio": 4.682824309995858
+    },
+    {
+      "edificio": 1048,
+      "uso": "Education",
+      "MAE": 7.372569520720468,
+      "MAE persist.": 10.619477935739466,
+      "RMSE": 10.951380755367243,
+      "RMSE persist.": 16.85301217537605,
+      "R²": 0.9749542134602154,
+      "MAE % del consumo medio": 5.260844409253322
+    },
+    {
+      "edificio": 1316,
+      "uso": "Entertainment/public assembly",
+      "MAE": 7.014962282861162,
+      "MAE persist.": 5.910172477425149,
+      "RMSE": 10.462698002693994,
+      "RMSE persist.": 10.131455304664755,
+      "R²": 0.7410719638357867,
+      "MAE % del consumo medio": 13.693281370175455
+    }
+  ],
+  "intercepto": 81.4719548604795,
+  "coeficientes": {
+    "consumo_h1": 65.70832743249997,
+    "consumo_h2": -19.84574301225287,
+    "consumo_h168": 2.0941451756096487,
+    "consumo_h24": 2.041617909870548,
+    "hora_sen": 1.7663301612688274,
+    "uso_Public services": -1.558944100203954,
+    "uso_Entertainment/public assembly": -1.248082237372981,
+    "uso_Office": -1.1947903326927694,
+    "rocio_prev": -1.0575562833749146,
+    "hora_cos": -1.0299904946804934,
+    "grados_calor_prev": 0.834617830861477,
+    "fin_de_semana": -0.5522610389644624,
+    "viento_prev": -0.4452805518689107,
+    "dir_viento_cos": -0.3427595123591567,
+    "mes_sen": -0.30015788880768685,
+    "presion_prev": -0.29610509474798796,
+    "dia_cos": 0.2535831389580502,
+    "dir_viento_sen": 0.190524419519847,
+    "nubes_prev": 0.17420964047547227,
+    "grados_frio_prev": -0.10574933324432827,
+    "dia_sen": -0.07808698681701098,
+    "square_feet": -0.07679636523668343,
+    "lluvia_prev": 0.07447886605227427,
+    "mes_cos": -0.016405916301466653,
+    "media_24h": 0.01474212777301112
+  },
+  "n_entrenamiento": 33784,
+  "n_prueba": 8782
+}
