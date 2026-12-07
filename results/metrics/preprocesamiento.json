@@ -1,0 +1,11 @@
+{
+  "filas": 43920,
+  "nulos_originales": 23,
+  "ceros": 55,
+  "congelados": 78,
+  "picos_entrenamiento": 4,
+  "utilizables": 42566,
+  "con_consumo": 43760,
+  "entrenamiento": 33784,
+  "prueba": 8782
+}
