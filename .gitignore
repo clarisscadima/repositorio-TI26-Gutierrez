@@ -1,0 +1,14 @@
+# Datos originales de Kaggle: NO se redistribuyen (reglas de la competencia ASHRAE).
+# Cada usuario debe descargarlos con su cuenta (ver README).
+data/raw/*
+!data/raw/.gitkeep
+# Datos procesados derivados del dataset (se regeneran ejecutando los notebooks 01 y 02)
+data/processed/*.csv
+!data/processed/.gitkeep
+# Credenciales de Kaggle: nunca al repositorio
+kaggle.json
+.kaggle/
+# Entorno
+.venv/
+__pycache__/
+.ipynb_checkpoints/

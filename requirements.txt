@@ -1,0 +1,9 @@
+# Versiones con las que se ejecutó y verificó el proyecto (Python 3.11)
+pandas==3.1.1
+numpy==2.4.6
+matplotlib==3.11.2
+seaborn==0.13.2
+scikit-learn==1.9.1
+jupyter
+nbconvert
+ipykernel
